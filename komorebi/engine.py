@@ -102,14 +102,35 @@ _TSF = None
 _FONT = None
 
 
+FONT_URL = "https://raw.githubusercontent.com/mrbumpy409/GeneralUser-GS/main"
+
+
+def fetch_soundfont(path=None):
+    """Downloads GeneralUser GS (~32 MB) and its licence from the author's repository, if missing."""
+    import urllib.request
+    path = path or SOUNDFONT
+    if os.path.exists(path):
+        return path
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    print(f"komorebi: downloading the GeneralUser GS SoundFont (~32 MB) to {os.path.dirname(path)} ...", file=sys.stderr)
+    urllib.request.urlretrieve(f"{FONT_URL}/documentation/LICENSE.txt", os.path.join(os.path.dirname(path), "GeneralUser-GS-LICENSE.txt"))
+    urllib.request.urlretrieve(f"{FONT_URL}/GeneralUser-GS.sf2", path + ".part")
+    os.replace(path + ".part", path)
+    return path
+
+
 def _load():
     global _TSF, _FONT
     if _TSF is None:
-        spec_paths = [p for d in sys.path for p in glob.glob(os.path.join(d, "tinysoundfont", "_tinysoundfont*.so"))]
+        # Load the C extension directly: the package's Python wrapper needs Python 3.10+.
+        spec_paths = [p for d in sys.path for p in glob.glob(os.path.join(d, "tinysoundfont", "_tinysoundfont*.*"))
+                      if p.endswith((".so", ".pyd"))]
+        if not spec_paths:
+            raise RuntimeError("komorebi needs tinysoundfont: pip install --no-deps tinysoundfont (or run scripts/setup.sh)")
         spec = importlib.util.spec_from_file_location("tinysoundfont._tinysoundfont", spec_paths[0])
         _TSF = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(_TSF)
-        with open(SOUNDFONT, "rb") as f:
+        with open(fetch_soundfont(), "rb") as f:
             _FONT = f.read()
     return _TSF, _FONT
 

@@ -17,12 +17,16 @@ SNSのリール動画、アプリのアラーム音、作業用BGMなどに使�
 ## 準備
 
 ```sh
-pip install numpy scipy soundfile
-pip install --no-deps tinysoundfont   # 使うのは C 拡張だけ（音声出力用の依存は不要）
-scripts/fetch_soundfont.sh            # GeneralUser GS（約32MB）を ~/.komorebi/soundfonts へ
+git clone https://github.com/yotsuya1192-creator/komorebi.git
+cd komorebi
+python3 -m venv .venv && . .venv/bin/activate   # 任意（今の Python 環境に入れてもよい）
+scripts/setup.sh
 ```
 
-別の SoundFont を使うときは `KOMOREBI_SOUNDFONT=/path/to/font.sf2` を指定します。
+`setup.sh` が numpy・scipy・soundfile、tinysoundfont（C 拡張だけ使うので依存なしで入れます）、komorebi 本体を入れ、
+音源 GeneralUser GS（約32MB）を作者の公式リポジトリから `~/.komorebi/soundfonts` に取得します。
+音源がない状態で作曲すると、初回に自動で取得します。別の SoundFont を使うときは `KOMOREBI_SOUNDFONT=/path/to/font.sf2`。
+Python 3.9 以上で動きます。
 
 ## 使い方
 

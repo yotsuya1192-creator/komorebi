@@ -5,3 +5,4 @@ alarm-tones/
 *.wav
 *.sf2
 .DS_Store
+.venv/
