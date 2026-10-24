@@ -1,0 +1,75 @@
+"""Command line:
+
+  python -m komorebi list                                   the song styles and ambiences
+  python -m komorebi render SONG [-a AMBIENCE] [-s SECONDS] [--seed N] [-o out.wav]
+  python -m komorebi songs [-s SECONDS] [-o songs/]         one take of every style (Ogg Vorbis)
+  python -m komorebi demo [-o dir]                          every style, 15 s, with a fitting ambience (WAV)
+  python -m komorebi alarm [-o dir] [--prefix NAME]         the warm styles as seamless alarm-tone loops
+"""
+import argparse
+import os
+
+import numpy as np
+
+from . import engine
+
+# A fitting ambience for each style when none is given.
+DEFAULT_AMBIENCE = {"sunrise": "birds", "citypop": "waves", "dream": "wind", "rainy": "rain", "nostalgic": "train",
+                    "jazzhop": "city", "bossa": "waves", "cyber": "rain", "kalimba": "birds", "cinematic": "wind",
+                    "lofipiano": "rain", "folk": "birds", "futurefunk": "city", "ambient": "wind", "waltz": "chimes",
+                    "nukumori": "birds", "ocarina": "wind", "lullaby": "chimes", "hearth": "kitchen", "toybox": "birds"}
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="komorebi")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("list")
+    r = sub.add_parser("render")
+    r.add_argument("song", choices=sorted(engine.SONGS))
+    r.add_argument("-a", "--ambience", choices=sorted(engine.AMBIENCES), default=None)
+    r.add_argument("-s", "--seconds", type=float, default=15)
+    r.add_argument("--seed", type=int, default=1)
+    r.add_argument("-o", "--out", default=None)
+    s = sub.add_parser("songs")
+    s.add_argument("-s", "--seconds", type=float, default=30)
+    s.add_argument("-o", "--out", default="songs")
+    d = sub.add_parser("demo")
+    d.add_argument("-o", "--out", default="demo")
+    a = sub.add_parser("alarm")
+    a.add_argument("-o", "--out", default="alarm-tones")
+    a.add_argument("--prefix", default="komorebi")
+    args = ap.parse_args()
+
+    if args.cmd == "list":
+        print("songs:", " ".join(engine.SONGS))
+        print("ambiences:", " ".join(engine.AMBIENCES))
+    elif args.cmd == "render":
+        rng = np.random.default_rng(args.seed)
+        amb = args.ambience or DEFAULT_AMBIENCE.get(args.song, "none")
+        out = args.out or f"{args.song}-{args.seed}.wav"
+        print(engine.render(out, engine.song(args.seconds, args.song, rng), engine.AMBIENCES[amb](args.seconds, rng)))
+    elif args.cmd == "songs":
+        import soundfile
+        os.makedirs(args.out, exist_ok=True)
+        for i, name in enumerate(engine.SONGS, 1):
+            rng = np.random.default_rng(100 + i)
+            tmp = os.path.join(args.out, f"{name}.wav")
+            engine.render(tmp, engine.song(args.seconds, name, rng), engine.AMBIENCES["none"](args.seconds, rng))
+            data, sr = soundfile.read(tmp)
+            path = os.path.join(args.out, f"{i:02d}-{name}.ogg")
+            soundfile.write(path, data, sr, format="OGG", subtype="VORBIS", compression_level=0.4)
+            os.remove(tmp)
+            print(path)
+    elif args.cmd == "demo":
+        os.makedirs(args.out, exist_ok=True)
+        for i, name in enumerate(engine.SONGS, 1):
+            rng = np.random.default_rng(7 + i)
+            amb = DEFAULT_AMBIENCE.get(name, "none")
+            print(engine.render(os.path.join(args.out, f"{i}-{name}.wav"), engine.song(15, name, rng), engine.AMBIENCES[amb](15, rng)), amb)
+    elif args.cmd == "alarm":
+        for row in engine.alarm_tones(args.out, prefix=args.prefix):
+            print("%-8s %-7s %2d bars %5.1f s %8d bytes" % row)
+
+
+if __name__ == "__main__":
+    main()

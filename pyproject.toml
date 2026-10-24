@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "komorebi"
+version = "0.1.0"
+description = "Original short background music, composed from a seed and played on recorded instruments"
+requires-python = ">=3.9"
+dependencies = ["numpy", "scipy"]
+
+[project.optional-dependencies]
+# tinysoundfont is installed with --no-deps (its audio-output dependency isn't needed); only its C extension is used.
+render = ["soundfile"]
+
+[tool.setuptools]
+packages = ["komorebi"]
