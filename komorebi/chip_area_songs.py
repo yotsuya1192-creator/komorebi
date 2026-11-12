@@ -1,6 +1,6 @@
 """Per-area battle and area-boss themes for WakeSquat Adventure.
 
-Area 1 keeps the hand-written `rise_and_fight` / `dread_of_dawn`. Areas 2-12 each get a battle theme
+Area 1 keeps the hand-written `battle_01_meadow` / `boss_01_meadow` (chip_songs). Areas 2-12 each get a battle theme
 and a unique area-boss theme built from a short, hand-picked design: key, mode, tempo, two 8-bar
 chord charts, a groove and a voice palette. The lead is composed from that design rather than
 written note by note:

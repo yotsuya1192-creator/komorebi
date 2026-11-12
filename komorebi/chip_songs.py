@@ -4,8 +4,8 @@ Melodies are written by hand. The accompaniment (bass, broken chords, drums) is 
 song's chord chart by the small helpers below, so harmony and melody can never drift apart.
 
   morning_quest   field / menu theme       D major, 132 bpm, 32 bars, loops
-  rise_and_fight  battle theme             E minor, 168 bpm, 24 bars, loops
-  dread_of_dawn   area-boss theme          C minor, 150 bpm, 16 bars, loops (adds VRC6 voices)
+  battle_01_meadow  area 1 battle theme    E minor, 168 bpm, 24 bars, loops
+  boss_01_meadow    area 1 boss theme      C minor, 150 bpm, 16 bars, loops (adds VRC6 voices)
   victory         boss defeated fanfare    D major, 3 bars
   treasure        item / chest jingle      G major, 1 bar
 """
@@ -134,7 +134,7 @@ RF_DRUMS = ("K8 H8 S8 H8 K8 K8 S8 H8 |" * 3 + "K8 H8 S8 K8 S16 S16 S8 S16 S16 S8
            ("K8 K8 S8 K8 K8 K8 S8 S16 S16 |" * 3 + "K8 S16 S16 S8 S16 S16 X4 S8 S8 |") * 2
 
 RISE_AND_FIGHT = {
-    "name": "rise_and_fight", "bpm": 168, "bars": 24, "rms": -19.5,
+    "name": "battle_01_meadow", "bpm": 168, "bars": 24, "rms": -19.5,
     "p1": RF_LEAD,
     "p2": "@0 v6 @e stab; q5 " + arps(RF_A + "|" + RF_B, pattern=(0, 2, 1, 2, 3, 2, 1, 2), low=59) +
           "@1 v6 @e stab; q5 " + arps(RF_C, pattern=(0, 1, 2, 3), low=59),
@@ -157,7 +157,7 @@ DD_LEAD = """
 """
 
 DREAD_OF_DAWN = {
-    "name": "dread_of_dawn", "bpm": 150, "bars": 16, "rms": -19.5,
+    "name": "boss_01_meadow", "bpm": 150, "bars": 16, "rms": -19.5,
     "p1": DD_LEAD,
     "p2": "@1 v6 @e stab; q5 " + arps(DD_A + "|" + DD_B, pattern=(0, 1, 2, 1), low=60),
     "tri": bass(DD_A + "|" + DD_B, "drive", low=43),
