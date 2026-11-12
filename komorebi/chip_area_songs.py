@@ -274,4 +274,28 @@ DESIGNS = [
      "echo": True, "rms": -19.0},
 ]
 
-AREA_SONGS = {design["name"]: area_song(design) for design in DESIGNS}
+# Seasonal field themes, played on Adventure's non-battle screens during the yearly events.
+BELL = "@1 v5 @e bell; q7"
+EVENT_DESIGNS = [
+    {"name": "event_newyear", "key": "D", "mode": "major", "bpm": 128, "range": (66, 86), "rhythm": "sway",
+     "a": "D | G | A | D | Bm | G | Em A | D", "b": "G | A | F#m | Bm | G | D | Em | A",
+     "groove": "march", "bass": "octave", "lead_voice": BATTLE_LEAD, "arp_voice": BELL, "arp": (0, 1, 2, 1),
+     "arp_len": 8, "drum_v": 9, "rms": -20.5},
+    {"name": "event_valentine", "key": "F", "mode": "major", "bpm": 116, "range": (65, 84), "rhythm": "sway",
+     "a": "F | Dm | Bb | C | F | Am | Bb C | F", "b": "Dm | Bb | F | C | Dm | Gm | Bb | C",
+     "groove": "half", "bass": "octave", "lead_voice": BATTLE_LEAD, "arp_voice": BELL, "arp": (0, 2, 1, 2),
+     "arp_len": 8, "echo": True, "drum_v": 8, "rms": -21.0},
+    {"name": "event_summer", "key": "A", "mode": "major", "bpm": 140, "range": (69, 88),
+     "a": "A | E | F#m | D | A | E | D E | A", "b": "D | E | C#m | F#m | D | A | Bm | E",
+     "groove": "four", "bass": "gallop", "lead_voice": BATTLE_LEAD, "arp_voice": PLUCK, "drum_v": 10, "rms": -20.5},
+    {"name": "event_halloween", "key": "E", "mode": "harmonic", "bpm": 132, "range": (64, 83), "rhythm": "sway",
+     "a": "Em | C | Am | B | Em | C | Am B | Em", "b": "Am | Em | C | B | Am | Em | F#dim | B7",
+     "groove": "half", "bass": "octave", "lead_voice": BOSS_LEAD, "arp_voice": BELL, "arp": (0, 1, 2, 1),
+     "arp_len": 8, "arp_low": 55, "pad": True, "drum_v": 9, "rms": -20.5},
+    {"name": "event_christmas", "key": "G", "mode": "major", "bpm": 124, "range": (67, 86), "rhythm": "sway",
+     "a": "G | Em | C | D | G | Em | Am D | G", "b": "C | D | Bm | Em | C | G | Am | D",
+     "groove": "march", "bass": "octave", "lead_voice": BATTLE_LEAD, "arp_voice": BELL, "arp": (0, 1, 2, 1),
+     "arp_len": 8, "pad": True, "echo": True, "drum_v": 8, "rms": -21.0},
+]
+
+AREA_SONGS = {design["name"]: area_song(design) for design in DESIGNS + EVENT_DESIGNS}
