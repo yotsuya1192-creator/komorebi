@@ -6,3 +6,4 @@ alarm-tones/
 *.sf2
 .DS_Store
 .venv/
+chiptune/

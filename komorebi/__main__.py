@@ -5,6 +5,7 @@
   python -m komorebi songs [-s SECONDS] [-o songs/]         one take of every style (Ogg Vorbis)
   python -m komorebi demo [-o dir]                          every style, 15 s, with a fitting ambience (WAV)
   python -m komorebi alarm [-o dir] [--prefix NAME]         the warm styles as seamless alarm-tone loops
+  python -m komorebi chiptune [-o dir] [--prefix NAME]      the 8-bit songs and sound effects (Ogg, AAC, CAF)
 """
 import argparse
 import os
@@ -38,6 +39,9 @@ def main():
     a = sub.add_parser("alarm")
     a.add_argument("-o", "--out", default="alarm-tones")
     a.add_argument("--prefix", default="komorebi")
+    c = sub.add_parser("chiptune")
+    c.add_argument("-o", "--out", default="chiptune")
+    c.add_argument("--prefix", default="adv")
     args = ap.parse_args()
 
     if args.cmd == "list":
@@ -66,6 +70,14 @@ def main():
             rng = np.random.default_rng(7 + i)
             amb = DEFAULT_AMBIENCE.get(name, "none")
             print(engine.render(os.path.join(args.out, f"{i}-{name}.wav"), engine.song(15, name, rng), engine.AMBIENCES[amb](15, rng)), amb)
+    elif args.cmd == "chiptune":
+        from . import chip_area_songs, chip_songs, chiptune
+        for row in chiptune.export(args.out, chip_songs.SONGS, chip_songs.EFFECTS, prefix=args.prefix):
+            print("%-14s %-6s %6.2f s  ogg %7d  ios %7d" % row)
+        # Per-area battle / area-boss themes: lighter encoding keeps the app small.
+        for row in chiptune.export(args.out, chip_area_songs.AREA_SONGS, {}, prefix=args.prefix,
+                                   rate=22050, ogg_compression=0.75, aac_bitrate=40000):
+            print("%-20s %-6s %6.2f s  ogg %7d  ios %7d" % row)
     elif args.cmd == "alarm":
         for row in engine.alarm_tones(args.out, prefix=args.prefix):
             print("%-8s %-7s %2d bars %5.1f s %8d bytes" % row)
