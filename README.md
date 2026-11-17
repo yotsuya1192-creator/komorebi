@@ -94,3 +94,18 @@ GeneralUser GS（S. Christian Collins）のライセンスでは、個人・商�
 ## このリポジトリのライセンス
 
 All rights reserved. コードと書き出した曲の権利は作者にあります。
+
+## EDM（Surge XT と自作シンセ）
+
+- `komorebi/synth.py`：numpy だけで鳴らす EDM 向けの音源。スーパーソウ（しゃくり上げ、揺れ、ゆっくりした音程の揺らぎ、開いていくフィルター）、
+  プラック、サブ、808、キック、フォルマントで歌う `sing()`（音をつないで歌い、母音が変わり、ビブラートが育つ）、簡易 OTT。
+  どの音にも立ち上がりと余韻を付けること（一瞬で鳴って一瞬で切れる音は安っぽく聞こえる）。
+- `komorebi/surge.py`：Surge XT（GPL3、作った音は自分のもの）の .fxp 音色を pedalboard から鳴らします。
+  Surge は `~/.wakeframe-tools/surge-xt`（`KOMOREBI_SURGE` で変更可）に、プラグインと SurgeXTData を並べて置きます。
+  `pip install pedalboard mido` が必要です。
+- `tools/futurebass_hikari.py`：「光の方へ」フューチャーベース版（150 BPM）。`tools/anthem_hikari.py` は 128 BPM のダンスポップ版。
+  書き出した音は `songs/anthem/`。
+
+```sh
+python tools/futurebass_hikari.py out.wav
+```
