@@ -24,7 +24,9 @@ scripts/setup.sh
 ```
 
 `setup.sh` が numpy・scipy・soundfile、tinysoundfont（C 拡張だけ使うので依存なしで入れます）、komorebi 本体を入れ、
-音源 GeneralUser GS（約32MB）を作者の公式リポジトリから `~/.komorebi/soundfonts` に取得します。
+音源 GeneralUser GS（約32MB）を `~/.komorebi/soundfonts` に取得します。
+GeneralUser GS の紹介・最新版・ライセンスは、作者 S. Christian Collins さんのサイト
+[GeneralUser GS](https://www.schristiancollins.com/generaluser.php) を見てください。
 音源がない状態で作曲すると、初回に自動で取得します。別の SoundFont を使うときは `KOMOREBI_SOUNDFONT=/path/to/font.sf2`。
 Python 3.9 以上で動きます。
 
@@ -89,7 +91,9 @@ python -m komorebi chiptune -o chiptune --prefix adv   # android/ (Ogg), ios/ (A
 
 GeneralUser GS（S. Christian Collins）のライセンスでは、個人・商用を問わず自分の音楽制作に制限なく使え、収録サンプルも
 収益を得る作品に使えます（クレジット表記は不要）。SoundFont 本体はこのリポジトリに含めず、`scripts/fetch_soundfont.sh`
-で作者の公式リポジトリから取得します。詳しくは取得した `GeneralUser-GS-LICENSE.txt` を読んでください。
+で取得します。GeneralUser GS について、また最新版の入手先とライセンスの全文は、作者のサイトの
+[GeneralUser GS のページ](https://www.schristiancollins.com/generaluser.php) を見てください。
+取得したライセンスは `~/.komorebi/soundfonts/GeneralUser-GS-LICENSE.txt` にも保存されます。
 
 ## このリポジトリのライセンス
 
