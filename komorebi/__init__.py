@@ -11,4 +11,4 @@ from .engine import (AMBIENCES, ALARM_TONES, PROGRESSIONS, SONGS, SOUNDFONT, ala
 
 __all__ = ["AMBIENCES", "ALARM_TONES", "PROGRESSIONS", "SONGS", "SOUNDFONT", "alarm_loop", "alarm_tones", "compose", "render",
            "song", "write_pcm"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

@@ -5,6 +5,8 @@
   python -m komorebi songs [-s SECONDS] [-o songs/]         one take of every style (Ogg Vorbis)
   python -m komorebi demo [-o dir]                          every style, 15 s, with a fitting ambience (WAV)
   python -m komorebi alarm [-o dir] [--prefix NAME]         the warm styles as seamless alarm-tone loops
+  python -m komorebi fetch                                  downloads the recorded orchestra and piano (about 1.5 GB)
+  python -m komorebi scores [NAME ...] [-o scores/] [--wav] horror and emotional game music: loops, stems, stingers
   python -m komorebi chiptune [-o dir] [--prefix NAME]      the 8-bit songs and sound effects (Ogg, AAC, CAF)
 """
 import argparse
@@ -42,11 +44,33 @@ def main():
     c = sub.add_parser("chiptune")
     c.add_argument("-o", "--out", default="chiptune")
     c.add_argument("--prefix", default="adv")
+    sub.add_parser("fetch")
+    g = sub.add_parser("scores")
+    g.add_argument("names", nargs="*")
+    g.add_argument("-o", "--out", default="scores")
+    g.add_argument("--wav", action="store_true", help="24-bit WAV instead of Ogg")
     args = ap.parse_args()
 
     if args.cmd == "list":
         print("songs:", " ".join(engine.SONGS))
         print("ambiences:", " ".join(engine.AMBIENCES))
+        from . import samples, scores
+        print("scores:", " ".join(scores.SCORES))
+        print("stingers:", " ".join(scores.STINGERS))
+        print("orchestra:", " ".join(samples.INSTRUMENTS), "" if samples.available() else "(run: python -m komorebi fetch)")
+        print("one-shots:", " ".join(samples.HITS))
+    elif args.cmd == "fetch":
+        from . import samples
+        print(samples.fetch())
+    elif args.cmd == "scores":
+        from . import samples, scores
+        unknown = [n for n in args.names if n not in scores.SCORES and n not in scores.STINGERS]
+        if unknown:
+            ap.error(f"unknown: {' '.join(unknown)} (choose from {' '.join([*scores.SCORES, *scores.STINGERS])})")
+        if not samples.available():
+            ap.error("the orchestra isn't here yet: python -m komorebi fetch  (about 1.5 GB)")
+        for row in scores.export(args.out, args.names, args.wav):
+            print("%-18s %6.2f s  %-8s %6.1f LUFS  peak %5.1f dB  %8d bytes  %s" % row, flush=True)
     elif args.cmd == "render":
         rng = np.random.default_rng(args.seed)
         amb = args.ambience or DEFAULT_AMBIENCE.get(args.song, "none")

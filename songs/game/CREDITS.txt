@@ -1,0 +1,12 @@
+Sounds used in this music
+=========================
+
+Salamander Grand Piano v3 by Alexander Holm, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
+  Credit is REQUIRED wherever these are published (they have been arranged, mixed and re-pitched):
+  empty-corridor, game-over, room-with-a-light, safe-room, until-we-meet
+  For example: "Piano: Salamander Grand Piano by Alexander Holm (CC BY 3.0)"
+
+VSCO 2 Community Edition by Versilian Studios / Sam Gossner, CC0 (https://versilian-studios.com/vsco-community/).
+  Used in all of them. No credit required; its authors ask for one.
+
+GeneralUser GS by S. Christian Collins: the music box in empty-corridor. No credit required.

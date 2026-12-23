@@ -87,7 +87,53 @@ python -m komorebi chiptune -o chiptune --prefix adv   # android/ (Ogg), ios/ (A
 2小節の動機→反復→応答→終止）。同じ設計からは毎回同じ曲になります。数が多いので 22.05kHz・強めの圧縮で書き出し、
 1曲あたり約130KB（Ogg）／120KB（AAC）です。
 
+## ゲーム音楽：ホラーと感動系（録音されたオーケストラ）
+
+GM の SoundFont ではなく、1音ずつ録音されたオーケストラとグランドピアノで鳴らす曲です。
+
+```sh
+python -m komorebi fetch                         # 音源を取得（約1.5GB、最初の1回だけ。~/.komorebi/samples）
+python -m komorebi scores -o scores              # 全部を書き出す（Ogg。--wav で 24bit WAV）
+python -m komorebi scores chase jumpscare        # 一部だけ
+```
+
+| 名前 | 曲 | 使いどころ |
+| --- | --- | --- |
+| `until-we-meet` | また会う日まで（2分49秒） | 別れ・エンディング。ピアノ → ソロバイオリン → 全員 → ピアノ |
+| `room-with-a-light` | 灯りの残る部屋（53秒ループ） | 回想・拠点。ステム `piano` `strings` `tune` |
+| `empty-corridor` | 誰もいない廊下（73秒ループ） | 探索。ステム `base` `unease` `danger` |
+| `chase` | 追ってくる（38秒ループ、152 BPM） | 追跡・戦闘。ステム `base` `tension` `danger` |
+
+スティンガー（一発もの）：`jumpscare` `reveal` `behind-you` `door` `game-over` `safe-room` `memory` `reunion`
+
+- **ループ**：終わりの余韻を頭に折り返すので、継ぎ目がありません
+- **ステム**：同じ長さで、全部足すと完成版と同じ音になります。ゲームでは全ステムを同時に再生しておき、敵が近づいたら
+  `unease`、見つかったら `danger` の音量を上げる、という使い方ができます
+- 書き出した曲は `songs/game/`。クレジットの文面は一緒に出る `CREDITS.txt` にあります
+
+曲を作るための部品：
+
+- `komorebi/samples.py`：弦（通常・トレモロ・スピッカート・ピチカート）、ソロバイオリン、ハープ、木管、金管、ティンパニ、
+  グロッケン、ピアノの28種と、ゴングや金属音など21種。弱い録音と強い録音を強弱カーブで混ぜるので、伸ばした音がふくらみます。
+  `legato=True` で音がつながり、`punch=True` で即座に強く鳴り、`bend` で音程が滑ります
+- `komorebi/dread.py`：ホラー用の合成音。うなるドローン、ウォーターフォン風の金属音、ささやき、心音、サブドロップ、
+  終わらない上昇音、壊れかけの再生機 `haunt()`
+- `komorebi/space.py`：コンサートホールの残響、LUFS での音量合わせ、トゥルーピークのリミッター
+- `komorebi/scores.py`：上の曲。拍で音符を書くと、席の位置と残響まで付けて鳴らす `Stage` があります
+
+```python
+from komorebi import scores
+s = scores.Stage(8, [(0, 60)], loop=True)                       # 8拍、60 BPM
+s.play("mix", "cellos", [(0, 4, 50, 1), (4, 4, 48, 1)], dyn=[(0, .2), (4, .8), (8, .2)], legato=True)
+mix, stems = s.finish(target=-18)
+```
+
 ## 音源のライセンス
+
+**クレジットが必要な音源**：ピアノの Salamander Grand Piano v3（Alexander Holm）は CC BY 3.0 です。ピアノを使った曲
+（`until-we-meet` `room-with-a-light` `empty-corridor` `game-over` `safe-room`）を公開するときは、ゲームのクレジットなどに
+「Piano: Salamander Grand Piano by Alexander Holm (CC BY 3.0)」と書いてください。
+オーケストラの VSCO 2 Community Edition（Versilian Studios / Sam Gossner）は CC0 で、表記は義務ではありません（作者は希望しています）。
 
 GeneralUser GS（S. Christian Collins）のライセンスでは、個人・商用を問わず自分の音楽制作に制限なく使え、収録サンプルも
 収益を得る作品に使えます（クレジット表記は不要）。SoundFont 本体はこのリポジトリに含めず、`scripts/fetch_soundfont.sh`
