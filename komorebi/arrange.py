@@ -10,7 +10,7 @@ introduction, a tune (A), a contrasting part (B), the tune coming back varied, a
     music = arrange.song(30, "nukumori", np.random.default_rng(115))      # (n, 2), -16 LUFS
     arrange.render("out.wav", music)
 
-See STYLES for the ones that have an arrangement so far; a new one is an entry there, and a writer for its accompaniment
+A new style is an entry in styles.py, and a writer for its accompaniment
 (WRITERS) if none of the others fits. The instruments are the SoundFont's, as in engine.song.
 """
 import numpy as np
@@ -18,142 +18,29 @@ import numpy as np
 from . import engine as E, space as P
 from .engine import SR
 from .scores import Stage
+from .styles import STYLES
 
 TARGET = -16.0      # LUFS
 LEAD_IN = 0.02      # seconds before the first beat
 
-# ---- the styles -----------------------------------------------------------------------------------
-# chords: four bars each for a, b; two bars for the cadence that leads to the final chord (home).
-# parts: layer -> (GM program, level in dB, pan, depth in the hall, stereo width, high-pass Hz, low-pass Hz)
-# who: the layers that play in each section. energy: how loud and bright each section is, 0-1.
-# lead: (lowest note, centre, highest note). rit: how much the last bar slows down.
-
-STYLES = {
-    "nukumori": dict(
-        play="broken", figure=("r 0 1 2 t 2 1 2", "r 1 2 t T t 2 1"), double=(-12, 0),
-        a=[("C", "add9"), ("A", "m7"), ("F", "6"), ("F", "m6")],
-        b=[("F", "6"), ("E", "m7"), ("D", "m7"), ("G", "7sus4")],
-        cadence=[("F", "6"), ("F", "m6")], home=("C", "add9"),
-        lead=(69, 77, 89), bright=2, rit=0.2, wow=0.5, air=0.5, hall=dict(seconds=1.9, bright=0.8), wet=0.5,
-        rhythms=dict(a=[[(0, 1.5), (1.5, .5), (2, 2), (4, 1), (5, 1), (6, 2)], [(0, 1), (1, 1), (2, 1.5), (3.5, .5), (4, 3)],
-                        [(1, 1), (2, 1), (3, 1), (4, 2), (6, 1)]],
-                     b=[[(0, 3), (3, .5), (3.5, .5), (4, 3)], [(0, 2), (2, 1), (3, 1), (4, 2), (6, 2)]]),
-        parts=dict(chords=("piano", 0, -.12, .35, .8, 60, 8500), lead=("musicbox", 0, .1, .4, .8, 200, 9000),
-                   double=("flute", -6, .25, .6, .7, 200, 8000), pad=("slowstrings", -8, 0, .75, 1.2, 160, 6000),
-                   counter=("clarinet", -8, -.35, .5, .7, 120, 6000), bass=("cello", -6, .05, .35, .5, 40, 2500)),
-        who=dict(intro="chords", a="chords lead bass", a2="chords lead bass pad", b="chords lead bass pad counter",
-                 rest="chords lead", b2="chords lead bass pad counter double", last="chords lead bass pad counter double",
-                 end="chords bass pad lead"),
-        energy=dict(intro=.5, a=.5, a2=.62, b=.8, rest=.4, b2=.95, last=.75, end=.5)),
-    "citypop": dict(
-        play="citypop", double=(12, 1), rootless=True, duck=.22,
-        a=[("E", "maj7"), ("C#", "m7"), ("F#", "m7"), ("B", "7sus4")],
-        b=[("A", "maj7"), ("B", "7"), ("G#", "m7"), ("C#", "m7")],
-        cadence=[("F#", "m7"), ("B", "7sus4")], home=("E", "maj7"),
-        lead=(61, 69, 81), bright=2, rit=0.0, wow=0, air=1.5, hall=dict(seconds=1.3, bright=0.9), wet=0.32,
-        rhythms=dict(a=[[(.5, .5), (1, .5), (1.5, 1), (2.5, 1.5), (4.5, .5), (5, .5), (5.5, 1.5)],
-                        [(0, .75), (.75, .75), (1.5, 1), (3, .5), (3.5, 1.5), (5.5, .5), (6, 1.5)],
-                        [(.5, 1), (1.5, .5), (2, .5), (2.5, 1), (4, .75), (4.75, .75), (5.5, 1.5)]],
-                     b=[[(0, 1.5), (1.5, 1.5), (3, .5), (3.5, 2), (5.5, .5), (6, 1.5)],
-                        [(0, 1.5), (1.5, .5), (2, 1.5), (3.5, 2.5), (6.5, .5), (7, .5)]]),
-        parts=dict(chords=("fmep", -4, -.25, .15, 1, 140, 11000), lead=("sax", 0, .05, .3, .6, 180, 11000),
-                   double=("glock", -13, .3, .5, .8, 400, 13000), pad=("strings", -7, 0, .6, 1.5, 250, 10000),
-                   guitar=(28, -9, .6, .15, .8, 250, 9000), brass=("brass", -7, -.45, .4, 1, 200, 10000),
-                   bass=("slap", -2, 0, .03, .3, 35, 5000), drums=("standard", -1, 0, .12, 1.1, 30, 15000)),
-        who=dict(intro="chords guitar bass drums", a="chords lead bass drums", a2="chords lead bass drums guitar pad",
-                 b="chords lead bass drums guitar pad brass", rest="chords lead guitar pad drums", last="chords lead bass drums guitar pad brass",
-                 b2="chords lead bass drums guitar pad brass double", end="chords bass drums pad brass lead"),
-        energy=dict(intro=.45, a=.6, a2=.7, b=.9, rest=.4, b2=1, last=.95, end=.9)),
-    "cinematic": dict(
-        play="cinematic",
-        a=[("C", "add9"), ("E", "m7"), ("A", "m7"), ("F", "add9")],
-        b=[("A", "m7"), ("F", "add9"), ("C", "add9"), ("G", "7sus4")],
-        cadence=[("F", "add9"), ("G", "7sus4")], home=("C", "add9"),
-        lead=(67, 76, 91), bright=3, rit=0.22, wow=0, air=1.5, hall=dict(seconds=2.9), wet=0.6,
-        rhythms=dict(a=[[(0, 3), (3, 1), (4, 3), (7, 1)], [(0, 2), (2, 1), (3, 1), (4, 4)], [(1, 1), (2, 1), (3, 1), (4, 3)]],
-                     b=[[(0, 1.5), (1.5, .5), (2, 2), (4, 1.5), (5.5, .5), (6, 2)], [(0, 3), (3, .5), (3.5, .5), (4, 2), (6, 1), (7, 1)]]),
-        parts=dict(chords=("piano", -1, -.1, .4, 1, 50, 14000), lead=("piano", 0, .12, .4, .8, 150, 14000),
-                   double=("strings", -3, -.2, .6, 1.2, 200, 11000), pad=("slowstrings", -5, 0, .75, 1.5, 140, 9000),
-                   counter=(60, -7, .3, .8, .8, 100, 6000), arp=("harp", -9, .45, .55, 1, 150, 12000),
-                   bass=("cello", -4, .1, .45, .6, 35, 3500), low=(43, -8, 0, .5, .5, 28, 900)),
-        who=dict(intro="chords", a="chords lead", a2="chords lead pad bass", b="chords lead pad bass low arp counter double",
-                 rest="chords lead", b2="chords lead pad bass low arp counter double", last="chords lead pad bass low counter double",
-                 end="chords bass low pad lead"),
-        energy=dict(intro=.6, a=.5, a2=.6, b=.8, rest=.4, b2=1, last=.7, end=.4)),
-    "hearth": dict(                                          # by the fire: two hands on one piano, strings behind
-        play="broken", figure=("r 1 t 2 1 2 t 2", "r 1 2 T t 2 T t"), double=(-12, 1), crackle=.5, intro=2,
-        a=[("G", ""), ("B", "m7"), ("C", "6"), ("C", "m6")],
-        b=[("E", "m7"), ("C", "add9"), ("G", "add9"), ("D", "7sus4")],
-        cadence=[("C", "6"), ("C", "m6")], home=("G", "add9"),
-        lead=(67, 76, 88), bright=2, rit=0.22, wow=0.4, air=0.5, hall=dict(seconds=2.2, bright=0.75), wet=0.5,
-        rhythms=dict(a=[[(0, 2), (2, 1), (3, 1), (4, 3), (7, 1)], [(1, 1), (2, 1.5), (3.5, .5), (4, 2), (6, 1)],
-                        [(0, 1.5), (1.5, .5), (2, 1), (3, 1), (4, 3)]],
-                     b=[[(0, 2), (2, 2), (4, 1.5), (5.5, .5), (6, 2)], [(0, 3), (3, 1), (4, 2), (6, 1), (7, 1)]]),
-        parts=dict(chords=("piano", -2, -.15, .35, .9, 55, 7500), lead=("piano", 0, .12, .35, .7, 160, 9000),
-                   double=("cello", -7, -.3, .5, .6, 90, 5000), pad=("slowstrings", -7, 0, .75, 1.3, 150, 6500),
-                   counter=(68, -9, .35, .6, .6, 150, 6500), bass=("cello", -6, .05, .4, .5, 40, 2500)),
-        who=dict(intro="chords", a="chords lead", a2="chords lead bass pad", b="chords lead bass pad counter",
-                 rest="chords lead", b2="chords lead bass pad counter double", last="chords lead bass pad double",
-                 end="chords bass pad lead"),
-        energy=dict(intro=.5, a=.48, a2=.62, b=.82, rest=.4, b2=.95, last=.72, end=.45)),
-    "ocarina": dict(                                         # a harp and an ocarina on a hill
-        play="broken", figure=("r 0 1 2 t T t 2", "r 1 t T U T t 1"), double=(-12, 1), intro=2, flowing=True,
-        a=[("G", ""), ("B", "m7"), ("C", "6"), ("C", "m6")],
-        b=[("C", "add9"), ("D", ""), ("B", "m7"), ("E", "m7")],
-        cadence=[("A", "m7"), ("D", "7sus4")], home=("G", "add9"),
-        lead=(67, 76, 88), bright=2, rit=0.15, wow=0.3, air=0.8, hall=dict(seconds=2.4, bright=0.85), wet=0.55,
-        rhythms=dict(a=[[(0, 1.5), (1.5, .5), (2, 1), (3, 1), (4, 1), (5, .5), (5.5, .5), (6, 2)],
-                        [(0, 1), (1, .5), (1.5, .5), (2, 2), (4, 1), (5, 1), (6, 2)], [(0, 2), (2, .5), (2.5, .5), (3, 1), (4, 3)]],
-                     b=[[(0, 3), (3, .5), (3.5, .5), (4, 2), (6, 2)], [(0, 1.5), (1.5, .5), (2, 2), (4, 3), (7, 1)]]),
-        parts=dict(chords=("harp", -1, -.2, .4, 1, 60, 10000), lead=("ocarina", 0, .08, .45, .6, 250, 9000),
-                   double=("clarinet", -8, .35, .55, .6, 120, 6000), pad=("slowstrings", -7, 0, .8, 1.4, 150, 7500),
-                   counter=("flute", -10, -.4, .65, .6, 180, 7000), bass=("cello", -5, .05, .4, .5, 40, 2800)),
-        who=dict(intro="chords bass pad", a="chords lead", a2="chords lead bass pad", b="chords lead bass pad counter",
-                 rest="chords lead", b2="chords lead bass pad counter double", last="chords lead bass pad double",
-                 end="chords bass pad lead"),
-        energy=dict(intro=.6, a=.5, a2=.62, b=.85, rest=.4, b2=.95, last=.78, end=.5)),
-    "lullaby": dict(                                         # 3/4: a cradle rocking
-        play="broken", figure=("r 1 2 t 2 1", "r 1 t T t 1"), double=(-12, 1), intro=4, flowing=True,
-        a=[("F", "6"), ("D", "m7"), ("A#", "6"), ("A#", "m6")],
-        b=[("G", "m7"), ("C", "7sus4"), ("A", "m7"), ("D", "m7")],
-        cadence=[("G", "m7"), ("C", "7sus4")], home=("F", "add9"),
-        lead=(69, 77, 89), bright=2, rit=0.25, wow=0.4, air=0.5, hall=dict(seconds=2.1, bright=0.75), wet=0.52,
-        rhythms=dict(a=[[(0, 2), (2, 1), (3, 1), (4, 1), (5, 1)], [(0, 1.5), (1.5, .5), (2, 1), (3, 3)], [(0, 1), (1, 1), (2, 1), (3, 2), (5, 1)]],
-                     b=[[(0, 3), (3, 2), (5, 1)], [(0, 2), (2, 1), (3, 1.5), (4.5, .5), (5, 1)]]),
-        parts=dict(chords=("piano", -2, -.12, .4, .8, 60, 7000), lead=("celeste", 0, .1, .4, .8, 200, 9000),
-                   double=("flute", -8, .3, .65, .6, 200, 7000), pad=("slowstrings", -7, 0, .8, 1.3, 150, 6000),
-                   counter=("clarinet", -10, -.35, .55, .6, 120, 5500), bass=("cello", -7, .05, .4, .5, 40, 2400)),
-        who=dict(intro="chords bass pad", a="chords lead bass", a2="chords lead bass pad", b="chords lead bass pad counter",
-                 rest="chords lead", b2="chords lead bass pad counter double", last="chords lead bass pad double",
-                 end="chords bass pad lead"),
-        energy=dict(intro=.6, a=.52, a2=.62, b=.78, rest=.42, b2=.88, last=.65, end=.4)),
-    "toybox": dict(                                          # tiptoe pizzicato with a little bounce
-        play="toybox", double=(12, 1), swing=.58, intro=2,
-        a=[("C", "add9"), ("A", "m7"), ("D", "m7"), ("G", "7")],
-        b=[("F", "6"), ("G", ""), ("E", "m7"), ("A", "m7")],
-        cadence=[("D", "m7"), ("G", "7sus4")], home=("C", "add9"),
-        lead=(67, 77, 89), bright=2, rit=0.0, wow=0, air=1.2, hall=dict(seconds=1.4, bright=0.9), wet=0.35,
-        rhythms=dict(a=[[(0, .5), (.5, .5), (1, 1), (2, .5), (2.5, .5), (3, 1), (4, 1), (5, 1), (6, 1.5)],
-                        [(0, 1), (1, .5), (1.5, .5), (2, 1), (3, 1), (4, .5), (4.5, .5), (5, 1), (6, 1)],
-                        [(0, .5), (.5, .5), (1, .5), (1.5, .5), (2, 2), (4, 1), (5, 1), (6, 1)]],
-                     b=[[(0, 1.5), (1.5, .5), (2, 2), (4, 1.5), (5.5, .5), (6, 2)], [(0, 2), (2, 1), (3, 1), (4, 1), (5, 1), (6, 2)]]),
-        parts=dict(chords=("pizz", -2, -.2, .3, 1.1, 120, 10000), lead=("musicbox", 0, .1, .3, .8, 250, 12000),
-                   double=("glock", -13, .35, .45, .8, 500, 13000), arp=("celeste", -9, .45, .4, .8, 250, 11000),
-                   counter=(70, -7, -.4, .35, .6, 90, 6000), pad=("strings", -11, 0, .7, 1.4, 200, 8000),
-                   bass=("upright", -3, 0, .1, .4, 40, 4000), drums=("brush", -8, 0, .25, 1, 60, 12000)),
-        who=dict(intro="chords bass", a="chords lead bass drums", a2="chords lead bass drums arp",
-                 b="chords lead bass drums arp counter pad", rest="chords lead", b2="chords lead bass drums arp counter pad double",
-                 last="chords lead bass drums arp counter double", end="chords bass drums lead arp"),
-        energy=dict(intro=.5, a=.58, a2=.68, b=.85, rest=.42, b2=1, last=.92, end=.8)),
-}
 E.SHAPES.setdefault("7sus4", [0, 5, 7, 10])
 
 
 # ---- the form -------------------------------------------------------------------------------------
 
-def form(bars, longest=5):
+def _sections(units):
+    """The order of the sections, for so many four-bar phrases."""
+    if units <= 5:
+        return [["last"], ["a", "b"], ["a", "b", "last"], ["a", "a2", "b", "last"], ["a", "a2", "b", "rest", "last"]][units - 1]
+    body = ["a", "a2", "b"]
+    while len(body) < units - 1:
+        body += ["rest", "a2", "b2"][: units - 1 - len(body)]
+    return body + ["last"]
+
+
+def form(bars, longest=5, pairs=False):
     """Bars before the final chord -> [(section, bars)]. Whole four-bar phrases, the odd bars as an introduction
-    (longest: how many bars it may take)."""
+    (longest: how many bars it may take). pairs: in quick music each section is said twice."""
     units, intro = divmod(bars, 4)
     if units == 0:
         return [("last", bars)]
@@ -161,13 +48,11 @@ def form(bars, longest=5):
         return [("a", 4), ("b", bars - 4)]
     if units >= 4 and intro < 2 and intro + 4 <= longest:
         units, intro = units - 1, intro + 4
-    body = {1: ["last"], 2: ["a", "b"], 3: ["a", "b", "last"], 4: ["a", "a2", "b", "last"],
-            5: ["a", "a2", "b", "rest", "last"]}.get(units)
-    if body is None:
-        body = ["a", "a2", "b"]
-        while len(body) < units - 1:
-            body += ["rest", "a2", "b2"][: units - 1 - len(body)]
-        body.append("last")
+    if pairs and units >= 6:
+        body = [k for k in _sections(units // 2) for _ in (0, 1)]
+        body[-2:-2] = ["rest"] * (units % 2)
+    else:
+        body = _sections(units)
     return ([("intro", intro)] if intro else []) + [(k, 4) for k in body]
 
 
@@ -212,6 +97,8 @@ def _realise(rhythm, contour, chords, shift, scale, centre, landing, bpb=4):
         end = k == len(rhythm) - 1
         target = scale[int(np.clip(mid + c, 0, len(scale) - 1))]
         rubs = (target - 1) % 12 in pcs
+        if chords[min(int((at + ln / 2) // bpb), len(chords) - 1)][1] == "7":
+            rubs = rubs or (target + 1) % 12 == pcs[1]        # the plain third against a secondary dominant's raised one
         if end:
             pool = [m for m in scale if m % 12 in landing and (m - 1) % 12 not in pcs]
         elif ln >= 1 or at % bpb % 2 == 0 or rubs:
@@ -290,7 +177,7 @@ def compose(seconds, name, rng):
     scale = E.scale_notes(key, mode, shift, lo, hi)
     tonic = (E.NOTE[key] + shift) % 12
     score = {k: [] for k in st["parts"]}
-    plan = form(bars, st.get("intro", 5))
+    plan = form(bars, st.get("intro", 5), st.get("pairs", False))
 
     # the two tunes
     ra, rb = (st["rhythms"][k][int(rng.integers(len(st["rhythms"][k])))] for k in "ab")
@@ -333,7 +220,7 @@ def compose(seconds, name, rng):
         landing = _pcs(ch[-1], shift)
         c = centre + (2 * st["bright"] if which == "b" else 0)
         notes = _realise(rhythm, contour, ch, shift, scale, c, landing, bpb)
-        if kind in ("a2", "b2", "last"):
+        if kind in ("a2", "b2", "last") or i and sections[i - 1][0] == kind:
             notes = ornament(notes, scale, rng)
         if kind == "rest":                                  # only a memory of the tune
             notes = [x for x in notes if x[1] >= 1]
@@ -541,7 +428,99 @@ def _toybox(add, rng, kind, t0, lastbar, v, root, nroot, *_):
         add("drums", t0, .5, 81, .4, kind)
 
 
-WRITERS = {"toybox": _toybox, "broken": _broken, "citypop": _citypop, "cinematic": _cinematic}
+def _bass_line(style, root, nroot, v, bpb, lastbar):
+    """[(beat, length, midi, velocity)] for one bar."""
+    tones = {m % 12 for m in v}
+    fifth = root + 7 if root < 42 else root - 5
+    third = next((root + i for i in (3, 4) if (root + i) % 12 in tones), fifth)
+    step = nroot + (1 if nroot < root else -1 if nroot > root else 12)          # leans into the next root
+    if style == "hold":
+        return [(0, bpb - .1, root, .6)]
+    if style == "root5":
+        return [(0, 2.3, root, .85), (2.5, .9 if lastbar else 1.35, fifth, .68)] + ([(3.5, .45, step, .6)] if lastbar else [])
+    if style == "walk":
+        return [(0, .92, root, .85), (1, .92, third, .72), (2, .92, fifth, .8), (3, .92, step, .74)]
+    if style == "bossa":
+        return [(0, 1.4, root, .85), (1.5, .45, fifth, .65), (2, 1.4, fifth, .78), (3.5, .45, nroot, .66)]
+    if style == "folk":
+        return [(0, 1.8, root, .8), (2, 1.8 if not lastbar else 1, fifth, .66)] + ([(3, .9, step, .6)] if lastbar else [])
+    if style == "waltz":
+        return [(0, 1.6, root, .85)] + ([(2, .8, step, .55)] if lastbar else [])
+    if style == "octave":
+        return [(i / 2, .42, root + (12 if i % 2 else 0), .85 if i % 2 == 0 else .7) for i in range(8)]
+    return [(0, .4, root, .95), (.75, .2, root + 12, .7), (1.5, .4, root + 12, .82), (2, .4, root, .85), (2.75, .2, fifth, .7),
+            (3, .4, root + 12, .8), (3.5, .45, step, .78)]                      # funk
+
+
+def _band(add, rng, kind, t0, lastbar, v, root, nroot, st, bpb):
+    """A rhythm section read from the style: comp, bass, beat, fill, arp."""
+    g = lambda s=.03: rng.normal(0, s)
+    part = "b" if kind in ("b", "b2", "last") else "a"
+    quiet = kind == "rest"
+
+    def strike(at, ln, x, up=False, roll=None):
+        roll = roll if roll is not None else .03 if st.get("strum") else st.get("roll", .012)
+        for i, m in enumerate(v[::-1] if up else v):
+            add("chords", at + i * roll, ln, m, x * (.8 if up else 1) + g(.02), kind)
+
+    if kind == "end":
+        strike(t0, 10, .85, roll=.09)
+        add("bass", t0, 7, root, .8, kind)
+        for i, m in enumerate([*v, v[0] + 12]):
+            add("arp", t0 + .5 + i * .5, 4, m + 12, .5 - .03 * i, kind)
+        for k, x in st.get("finish", ()):
+            add("drums", t0, .3, k, x, kind)
+        return
+    if quiet:
+        strike(t0, bpb * .95, .55)
+    elif "figure" in st:
+        for i, m in enumerate(_figure(st["figure"][part == "b"], v, root)):
+            add("chords", t0 + i * .5 + g(.008), 1.5, m, (.62 if i == 0 else .5 if i % 2 == 0 else .42) + g(.015), kind)
+    else:
+        for q, ln, x in st["comp"][part]:
+            strike(t0 + q, ln, x, up=st.get("strum", False) and q % 1 != 0)
+    for q, ln, m, x in _bass_line("hold" if quiet else st["bass"][part == "b"], root, nroot, v, bpb, lastbar):
+        add("bass", t0 + q, ln, m, x + g(.02), kind)
+    if "arp" in st:
+        rate, up, order = st["arp"]
+        seq = [(v + [m + 12 for m in v])[int(c)] for c in order.split()]
+        for i in range(int(bpb * rate)):
+            add("arp", t0 + i / rate, 1.6 / rate, seq[i % len(seq)] + up, (.6 if i % rate == 0 else .46) + g(), kind)
+    if "beat" not in st:
+        return
+    stop = bpb - 1 if lastbar and st.get("fill") else bpb
+    for k, steps, x in st["beat"][part]:
+        if kind == "rest" or kind == "intro" and k in (KICK, SNARE, CLAP, OPEN):
+            continue                                           # the introduction only keeps time
+        for i, c in enumerate(steps):
+            if c == "." or i / 4 >= stop or c == "o" and rng.random() > .55:
+                continue
+            add("drums", t0 + i / 4, .2, k, {"X": x, "x": x * .74, "o": x * .4}[c] + g(.02), kind)
+    if lastbar:
+        for q, k, x in st.get("fill", ()):
+            add("drums", t0 + bpb - 1 + q, .2, k, x + g(.02), kind)
+
+
+def _ambient(add, rng, kind, t0, lastbar, v, root, nroot, st, bpb):
+    """A few piano notes let go into the hall, a different few every bar."""
+    if kind == "end":
+        for i, m in enumerate([root + 12, v[0], v[1], v[-1], v[0] + 12]):
+            add("chords", t0 + i * .5, 14, m, .5 - .03 * i, kind)
+        add("bass", t0, 12, root, .5, kind)
+        return
+    full = kind in ("b", "b2", "last")
+    add("chords", t0, 5, root + 12, .46, kind)
+    wide = v + [m + 12 for m in v[:2]]
+    spots = np.sort(rng.choice(np.arange(1, 7 if not full else 8), 3 if not full else 5, replace=False)) * .5
+    last = None
+    for q in spots:
+        m = int(rng.choice([m for m in wide if m != last]))
+        add("chords", t0 + q + rng.normal(0, .02), 4, m, rng.uniform(.34, .48), kind)
+        last = m
+    add("bass", t0, bpb - .05, root, .55, kind)
+
+
+WRITERS = {"band": _band, "ambient": _ambient, "toybox": _toybox, "broken": _broken, "citypop": _citypop, "cinematic": _cinematic}
 
 
 # ---- playing and mixing ---------------------------------------------------------------------------
