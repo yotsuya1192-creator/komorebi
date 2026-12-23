@@ -732,9 +732,7 @@ def alarm_tones(out, prefix="komorebi"):
     import soundfile
     from scipy.signal import resample_poly
     for sub in ("master", "android", "ios", "ios-swell", "preview"):
-        os.makedirs(os.path.join(out, sub), exist_ok=True)
-        for f in os.listdir(os.path.join(out, sub)):
-            os.remove(os.path.join(out, sub, f))
+        os.makedirs(os.path.join(out, sub), exist_ok=True)      # other files there are left alone
     rows = []
     for name, seed in ALARM_TONES:
         s = SONGS[name]

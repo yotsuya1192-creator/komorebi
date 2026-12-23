@@ -2,6 +2,7 @@
 
   python -m komorebi list                                   the song styles and ambiences
   python -m komorebi render SONG [-a AMBIENCE] [-s SECONDS] [--seed N] [-o out.wav]
+                            [--arranged]                  with a form and an ending (nukumori, citypop, cinematic)
   python -m komorebi songs [-s SECONDS] [-o songs/]         one take of every style (Ogg Vorbis)
   python -m komorebi demo [-o dir]                          every style, 15 s, with a fitting ambience (WAV)
   python -m komorebi alarm [-o dir] [--prefix NAME]         the warm styles as seamless alarm-tone loops
@@ -33,6 +34,7 @@ def main():
     r.add_argument("-s", "--seconds", type=float, default=15)
     r.add_argument("--seed", type=int, default=1)
     r.add_argument("-o", "--out", default=None)
+    r.add_argument("--arranged", action="store_true", help="intro, A, B, a real ending, mastered to -16 LUFS (three styles so far)")
     s = sub.add_parser("songs")
     s.add_argument("-s", "--seconds", type=float, default=30)
     s.add_argument("-o", "--out", default="songs")
@@ -54,7 +56,8 @@ def main():
     if args.cmd == "list":
         print("songs:", " ".join(engine.SONGS))
         print("ambiences:", " ".join(engine.AMBIENCES))
-        from . import samples, scores
+        from . import arrange, samples, scores
+        print("arranged:", " ".join(arrange.STYLES))
         print("scores:", " ".join(scores.SCORES))
         print("stingers:", " ".join(scores.STINGERS))
         print("orchestra:", " ".join(samples.INSTRUMENTS), "" if samples.available() else "(run: python -m komorebi fetch)")
@@ -75,6 +78,14 @@ def main():
         rng = np.random.default_rng(args.seed)
         amb = args.ambience or DEFAULT_AMBIENCE.get(args.song, "none")
         out = args.out or f"{args.song}-{args.seed}.wav"
+        if args.arranged:
+            from . import arrange
+            try:
+                music = arrange.song(args.seconds, args.song, rng)
+            except ValueError as e:
+                ap.error(str(e))
+            print(arrange.render(out, music, engine.AMBIENCES[amb](args.seconds, rng)))
+            return
         print(engine.render(out, engine.song(args.seconds, args.song, rng), engine.AMBIENCES[amb](args.seconds, rng)))
     elif args.cmd == "songs":
         import soundfile

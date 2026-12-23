@@ -50,6 +50,16 @@ komorebi.render("out.wav", music, ambience)         # フェード、-1 dBFS に
 
 同じシードからは同じ曲ができます。
 
+### 展開のある版（試作）
+
+`--arranged` を付けると、同じスタイルを イントロ → A → B → A → 終わり の構成で書きます（今は `nukumori` `citypop` `cinematic`）。
+A と B は別のコード進行と別のメロディで、楽器は場面ごとに出入りし、指定した長さの中で最後の和音まで鳴り終わります。
+音量はピークではなく -16 LUFS に揃えます。付けなければ、これまでと同じ曲が出ます。
+
+```sh
+python -m komorebi render nukumori --arranged -a none -s 60 --seed 115 -o nukumori.wav
+```
+
 ## songs/
 
 `python -m komorebi songs -s 30` で書き出した各スタイル1曲ずつ（30秒、Ogg Vorbis）です。
