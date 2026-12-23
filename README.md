@@ -184,7 +184,7 @@ python tools/futurebass_hikari.py out.wav
 - **ギター**：GeneralUser GS の Distortion Guitar（左）と Overdriven Guitar（右）を2本録りして左右に振り、それぞれ歪みとキャビネットの段を通します。ブリッジミュートは短い音に低域フィルターをかけて作ります
 - **ベースとドラム**：歪ませたピック弾きのベース。ドラムは GM の Power Kit に、ツーバスが埋もれないよう短い合成キックを重ねます
 
-書き出した音は `songs/rally/`。
+書き出した音は `songs/rally/`。音量はほかの曲と同じ -16 LUFS です。
 
 ```sh
 python tools/metal_rally.py out.wav
