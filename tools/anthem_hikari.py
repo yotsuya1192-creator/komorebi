@@ -7,7 +7,7 @@ import sys
 import numpy as np
 import soundfile as sf
 from scipy.signal import fftconvolve
-from komorebi import engine as E, synth as Y, surge as S
+from komorebi import engine as E, space, synth as Y, surge as S
 
 BPM = 128
 SPB = 60 / BPM          # seconds per beat
@@ -439,6 +439,7 @@ master = pb.Pedalboard([pb.HighShelfFilter(cutoff_frequency_hz=7000, gain_db=3.5
 mix = master((mix * 0.7).T.astype(np.float32), SR).T.astype(float)
 fo = int(3.0 * SR)
 mix[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.5
-mix *= 0.89 / (np.abs(mix).max() or 1)
-print(f"RMS {20*np.log10(np.sqrt(np.mean(mix**2))):.1f} dBFS", file=sys.stderr)
+mix *= 10 ** ((-16.0 - space.lufs(mix)) / 20)                 # -16 LUFS, like the other songs
+mix *= space.limit_gain(mix)[:, None]                        # only acts if that is raised a lot
+print(f"{space.lufs(mix):.1f} LUFS, true peak {space.true_peak(mix):.1f} dB", file=sys.stderr)
 sf.write(sys.argv[1], mix.astype(np.float32), SR, subtype="PCM_16")

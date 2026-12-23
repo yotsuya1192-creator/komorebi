@@ -169,7 +169,7 @@ All rights reserved. コードと書き出した曲の権利は作者にあり�
   Surge は `~/.wakeframe-tools/surge-xt`（`KOMOREBI_SURGE` で変更可）に、プラグインと SurgeXTData を並べて置きます。
   `pip install pedalboard mido` が必要です。
 - `tools/futurebass_hikari.py`：「光の方へ」フューチャーベース版（150 BPM）。`tools/anthem_hikari.py` は 128 BPM のダンスポップ版。
-  書き出した音は `songs/anthem/`。
+  書き出した音は `songs/anthem/`。音量はほかの曲と同じ -16 LUFS です。
 
 ```sh
 python tools/futurebass_hikari.py out.wav
