@@ -4,4 +4,4 @@ The code and the rendered songs in this repository may not be copied, modified o
 without the owner's permission.
 
 The GeneralUser GS SoundFont used to play the songs is not part of this repository; it is
-downloaded by scripts/fetch_soundfont.sh and is under its own licence (see that file).
+downloaded by scripts/mac/fetch_soundfont.sh and is under its own licence (see that file).

@@ -3,7 +3,7 @@
 # (installed without its audio-output dependency, which isn't needed and often fails to build),
 # komorebi itself, and the GeneralUser GS SoundFont (~32 MB, downloaded from its author's repository).
 set -e
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 PY="${PYTHON:-python3}"
 "$PY" -m pip install --upgrade pip >/dev/null
 "$PY" -m pip install numpy scipy soundfile

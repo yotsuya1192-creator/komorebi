@@ -92,6 +92,7 @@ def main():
             ap.error(f"{e}; --classic has no minimum")
     elif args.cmd == "songs":
         import soundfile
+        from .formats import write_ogg
         os.makedirs(args.out, exist_ok=True)
         for i, name in enumerate(engine.SONGS, 1):
             rng = np.random.default_rng(100 + i)
@@ -99,7 +100,7 @@ def main():
             write(tmp, args.seconds, name, rng, classic=args.classic)
             data, sr = soundfile.read(tmp)
             path = os.path.join(args.out, f"{i:02d}-{name}.ogg")
-            soundfile.write(path, data, sr, format="OGG", subtype="VORBIS", compression_level=0.4)
+            write_ogg(path, data, sr, 0.4)
             os.remove(tmp)
             print(path)
     elif args.cmd == "demo":

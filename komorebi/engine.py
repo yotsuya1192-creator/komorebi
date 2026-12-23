@@ -6,7 +6,7 @@ hearth, toybox). For each piece the notes are written fresh from a seed: voice-l
 strings, an arpeggio, a four-bar lead phrase (call, answer, call, landing) that walks the key's scale,
 bass and drums. Harmony is kept clean: open voicings, no seconds low down, rootless or sixth chords
 instead of a root rubbing against its major seventh, nothing ringing over a chord change.
-The notes are played on a General MIDI SoundFont (GeneralUser GS by default, see scripts/fetch_soundfont.sh)
+The notes are played on a General MIDI SoundFont (GeneralUser GS by default, see fetch_soundfont)
 and mixed: stereo placement, a hall/room reverb, kick side-chain, a little tape wow, compression and
 a limiter. Optional quiet ambiences (birds, rain drops, waves, wind, chimes, a train, the city, a
 kitchen) use only sounds with a shape, never a steady buzz or hiss.
@@ -126,7 +126,7 @@ def _load():
         spec_paths = [p for d in sys.path for p in glob.glob(os.path.join(d, "tinysoundfont", "_tinysoundfont*.*"))
                       if p.endswith((".so", ".pyd"))]
         if not spec_paths:
-            raise RuntimeError("komorebi needs tinysoundfont: pip install --no-deps tinysoundfont (or run scripts/setup.sh)")
+            raise RuntimeError("komorebi needs tinysoundfont: pip install --no-deps tinysoundfont (or run the setup script in scripts/mac or scripts/windows)")
         spec = importlib.util.spec_from_file_location("tinysoundfont._tinysoundfont", spec_paths[0])
         _TSF = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(_TSF)
@@ -728,9 +728,8 @@ def alarm_tones(out, prefix="komorebi"):
     loops for res/raw, 30-45 s; the app swells the volume), ios/ (16-bit PCM CAF, mono 22.05 kHz,
     under 29.5 s for AlarmKit, full level), ios-swell/ (the same with the swell baked in, an option)
     and preview/ (what a minute of ringing sounds like on each)."""
-    import subprocess
-    import soundfile
     from scipy.signal import resample_poly
+    from .formats import to_caf, write_ogg
     for sub in ("master", "android", "ios", "ios-swell", "preview"):
         os.makedirs(os.path.join(out, sub), exist_ok=True)      # other files there are left alone
     rows = []
@@ -748,7 +747,7 @@ def alarm_tones(out, prefix="komorebi"):
             if kind == "android":
                 write_pcm(os.path.join(out, "master", f"{name}-loop.wav"), x)
                 ogg = os.path.join(out, "android", f"{prefix}_tone_{name}.ogg")
-                soundfile.write(ogg, x, SR, format="OGG", subtype="VORBIS", compression_level=0.55)
+                write_ogg(ogg, x, SR, 0.55)
                 ring = np.tile(x, (int(np.ceil(60 / seconds)) + 1, 1))[: 60 * SR]
                 write_pcm(os.path.join(out, "preview", f"{name}-android-60s.wav"), ring * swell(len(ring))[:, None])
                 rows.append((name, kind, bars, seconds, os.path.getsize(ogg)))
@@ -759,7 +758,7 @@ def alarm_tones(out, prefix="komorebi"):
                     tmp = os.path.join(out, sub, name + ".wav")
                     write_pcm(tmp, y, SR // 2)
                     caf = os.path.join(out, sub, f"{prefix}-tone-{name}.caf")
-                    subprocess.run(["afconvert", "-f", "caff", "-d", "LEI16", tmp, caf], check=True)
+                    to_caf(tmp, caf)
                     os.remove(tmp)
                     if sub == "ios":
                         rows.append((name, kind, bars, seconds, os.path.getsize(caf)))
