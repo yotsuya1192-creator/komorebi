@@ -50,9 +50,10 @@ komorebi.render("out.wav", music, ambience)         # フェード、-1 dBFS に
 
 同じシードからは同じ曲ができます。
 
-### 展開のある版（試作）
+### 展開のある版
 
-`--arranged` を付けると、同じスタイルを イントロ → A → B → A → 終わり の構成で書きます（今は `nukumori` `citypop` `cinematic`）。
+`--arranged` を付けると、同じスタイルを イントロ → A → B → A → 終わり の構成で書きます（今は `nukumori` `hearth` `ocarina` `lullaby`
+`toybox` `citypop` `cinematic` の7つ。ほかのスタイルは順に対応します）。
 A と B は別のコード進行と別のメロディで、楽器は場面ごとに出入りし、指定した長さの中で最後の和音まで鳴り終わります。
 音量はピークではなく -16 LUFS に揃えます。付けなければ、これまでと同じ曲が出ます。
 
