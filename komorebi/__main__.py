@@ -2,9 +2,9 @@
 
   python -m komorebi list                                   the song styles and ambiences
   python -m komorebi render SONG [-a AMBIENCE] [-s SECONDS] [--seed N] [-o out.wav]
-                            [--arranged]                  with a form and a real ending
   python -m komorebi songs [-s SECONDS] [-o songs/]         one take of every style (Ogg Vorbis)
   python -m komorebi demo [-o dir]                          every style, 15 s, with a fitting ambience (WAV)
+      --classic (render, songs, demo)                       the first composer: one progression, looped, any length
   python -m komorebi alarm [-o dir] [--prefix NAME]         the warm styles as seamless alarm-tone loops
   python -m komorebi fetch                                  downloads the recorded orchestra and piano (about 1.5 GB)
   python -m komorebi scores [NAME ...] [-o scores/] [--wav] horror and emotional game music: loops, stems, stingers
@@ -24,6 +24,14 @@ DEFAULT_AMBIENCE = {"sunrise": "birds", "citypop": "waves", "dream": "wind", "ra
                     "nukumori": "birds", "ocarina": "wind", "lullaby": "chimes", "hearth": "kitchen", "toybox": "birds"}
 
 
+def write(path, seconds, name, rng, ambience="none", classic=False):
+    """One song to a WAV: arranged, with an ending, unless classic."""
+    if classic:
+        return engine.render(path, engine.song(seconds, name, rng), engine.AMBIENCES[ambience](seconds, rng))
+    from . import arrange
+    return arrange.render(path, arrange.song(seconds, name, rng), engine.AMBIENCES[ambience](seconds, rng))
+
+
 def main():
     ap = argparse.ArgumentParser(prog="komorebi")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -34,12 +42,13 @@ def main():
     r.add_argument("-s", "--seconds", type=float, default=15)
     r.add_argument("--seed", type=int, default=1)
     r.add_argument("-o", "--out", default=None)
-    r.add_argument("--arranged", action="store_true", help="intro, A, B, a real ending, mastered to -16 LUFS")
     s = sub.add_parser("songs")
     s.add_argument("-s", "--seconds", type=float, default=30)
     s.add_argument("-o", "--out", default="songs")
     d = sub.add_parser("demo")
     d.add_argument("-o", "--out", default="demo")
+    for p in (r, s, d):
+        p.add_argument("--classic", action="store_true", help="the first composer: one progression, looped to any length")
     a = sub.add_parser("alarm")
     a.add_argument("-o", "--out", default="alarm-tones")
     a.add_argument("--prefix", default="komorebi")
@@ -77,22 +86,17 @@ def main():
         rng = np.random.default_rng(args.seed)
         amb = args.ambience or DEFAULT_AMBIENCE.get(args.song, "none")
         out = args.out or f"{args.song}-{args.seed}.wav"
-        if args.arranged:
-            from . import arrange
-            try:
-                music = arrange.song(args.seconds, args.song, rng)
-            except ValueError as e:
-                ap.error(str(e))
-            print(arrange.render(out, music, engine.AMBIENCES[amb](args.seconds, rng)))
-            return
-        print(engine.render(out, engine.song(args.seconds, args.song, rng), engine.AMBIENCES[amb](args.seconds, rng)))
+        try:
+            print(write(out, args.seconds, args.song, rng, amb, args.classic))
+        except ValueError as e:
+            ap.error(f"{e}; --classic has no minimum")
     elif args.cmd == "songs":
         import soundfile
         os.makedirs(args.out, exist_ok=True)
         for i, name in enumerate(engine.SONGS, 1):
             rng = np.random.default_rng(100 + i)
             tmp = os.path.join(args.out, f"{name}.wav")
-            engine.render(tmp, engine.song(args.seconds, name, rng), engine.AMBIENCES["none"](args.seconds, rng))
+            write(tmp, args.seconds, name, rng, classic=args.classic)
             data, sr = soundfile.read(tmp)
             path = os.path.join(args.out, f"{i:02d}-{name}.ogg")
             soundfile.write(path, data, sr, format="OGG", subtype="VORBIS", compression_level=0.4)
@@ -103,7 +107,7 @@ def main():
         for i, name in enumerate(engine.SONGS, 1):
             rng = np.random.default_rng(7 + i)
             amb = DEFAULT_AMBIENCE.get(name, "none")
-            print(engine.render(os.path.join(args.out, f"{i}-{name}.wav"), engine.song(15, name, rng), engine.AMBIENCES[amb](15, rng)), amb)
+            print(write(os.path.join(args.out, f"{i}-{name}.wav"), 15, name, rng, amb, args.classic), amb)
     elif args.cmd == "chiptune":
         from . import chip_area_songs, chip_songs, chiptune
         for row in chiptune.export(args.out, chip_songs.SONGS, chip_songs.EFFECTS, prefix=args.prefix):

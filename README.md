@@ -50,19 +50,24 @@ komorebi.render("out.wav", music, ambience)         # フェード、-1 dBFS に
 
 同じシードからは同じ曲ができます。
 
-### 展開のある版
+### 曲の構成
 
-`--arranged` を付けると、同じスタイルを イントロ → A → B → A → 終わり の構成で書きます（20スタイルすべて）。
-A と B は別のコード進行と別のメロディで、楽器は場面ごとに出入りし、指定した長さの中で最後の和音まで鳴り終わります。
-音量はピークではなく -16 LUFS に揃えます。スタイルごとの設定は `komorebi/styles.py`、組み立ては `komorebi/arrange.py` にあります。付けなければ、これまでと同じ曲が出ます。
+コマンドで書き出す曲は、イントロ → A → B → A → 終わり の構成です。A と B は別のコード進行と別のメロディで、楽器は場面ごとに
+出入りし、指定した長さの中で最後の和音まで鳴り終わります。音量はピークではなく -16 LUFS に揃えます。
+スタイルごとの設定は `komorebi/styles.py`、組み立ては `komorebi/arrange.py` にあります。Python からは `komorebi.arrange` を使います。
 
-```sh
-python -m komorebi render nukumori --arranged -a none -s 60 --seed 115 -o nukumori.wav
+```python
+from komorebi import arrange
+arrange.render("out.wav", arrange.song(30, "nukumori", np.random.default_rng(115)))
 ```
+
+終わりまで書くので、短すぎる長さ（スタイルにより 5.5〜11 秒が下限）では作れません。`--classic` を付けると、1つのコード進行を好きな長さだけ
+繰り返す最初の作曲方法になります。`komorebi.song()` とアラーム音は、こちらの方法のままです。
 
 ## songs/
 
 `python -m komorebi songs -s 30` で書き出した各スタイル1曲ずつ（30秒、Ogg Vorbis）です。
+聴く：[nukumori](songs/15-nukumori.ogg)・[citypop](songs/02-citypop.ogg)・[cinematic](songs/10-cinematic.ogg)・[jazzhop](songs/06-jazzhop.ogg)・[waltz](songs/20-waltz.ogg)
 
 ## 8bit（チップチューン）
 

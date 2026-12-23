@@ -667,7 +667,7 @@ def render(path, music, ambience):
     left = music[:, 0] + ambience
     right = music[:, 1] + np.roll(ambience, 220)
     fade = np.ones(n)
-    fi, fo = int(0.4 * SR), int(1.2 * SR)
+    fi, fo = min(n, int(0.4 * SR)), min(n, int(1.2 * SR))
     fade[:fi] = np.linspace(0, 1, fi) ** 2
     fade[-fo:] = np.linspace(1, 0, fo) ** 1.5
     st = np.stack([left, right], 1) * fade[:, None]
