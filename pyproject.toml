@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "komorebi"
-version = "0.2.0"
+version = "0.3.0"
 description = "Original short background music, composed from a seed and played on recorded instruments"
 requires-python = ">=3.9"
 dependencies = ["numpy", "scipy"]

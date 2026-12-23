@@ -11,12 +11,13 @@ import sys
 import numpy as np
 import soundfile as sf
 import pedalboard as pb
-from komorebi import engine as E, synth as Y
+from komorebi import engine as E, space as P, synth as Y
 
 BPM = 168
 SPB = 60 / BPM
 S16 = SPB / 4
 SR = E.SR
+TARGET = -16.0       # LUFS, like the other songs
 rng = np.random.default_rng(168)
 
 NOTE = {"C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "Bb": 10, "B": 11}
@@ -389,6 +390,7 @@ master = pb.Pedalboard([pb.LowShelfFilter(cutoff_frequency_hz=90, gain_db=1.5),
 mix = fx(master, mix * 0.7)
 fo = int(2.5 * SR)
 mix[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.5
-mix *= 0.89 / (np.abs(mix).max() or 1)
-print(f"RMS {20*np.log10(np.sqrt(np.mean(mix**2))):.1f} dBFS", file=sys.stderr)
+mix *= 10 ** ((TARGET - P.lufs(mix)) / 20)
+mix *= P.limit_gain(mix)[:, None]          # only acts if TARGET is raised a lot
+print(f"{P.lufs(mix):.1f} LUFS, true peak {P.true_peak(mix):.1f} dB", file=sys.stderr)
 sf.write(sys.argv[1], mix.astype(np.float32), SR, subtype="PCM_16")

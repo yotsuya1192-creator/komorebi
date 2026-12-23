@@ -50,9 +50,24 @@ komorebi.render("out.wav", music, ambience)         # フェード、-1 dBFS に
 
 同じシードからは同じ曲ができます。
 
+### 曲の構成
+
+コマンドで書き出す曲は、イントロ → A → B → A → 終わり の構成です。A と B は別のコード進行と別のメロディで、楽器は場面ごとに
+出入りし、指定した長さの中で最後の和音まで鳴り終わります。音量はピークではなく -16 LUFS に揃えます。
+スタイルごとの設定は `komorebi/styles.py`、組み立ては `komorebi/arrange.py` にあります。Python からは `komorebi.arrange` を使います。
+
+```python
+from komorebi import arrange
+arrange.render("out.wav", arrange.song(30, "nukumori", np.random.default_rng(115)))
+```
+
+終わりまで書くので、短すぎる長さ（スタイルにより 5.5〜11 秒が下限）では作れません。`--classic` を付けると、1つのコード進行を好きな長さだけ
+繰り返す最初の作曲方法になります。`komorebi.song()` とアラーム音は、こちらの方法のままです。
+
 ## songs/
 
 `python -m komorebi songs -s 30` で書き出した各スタイル1曲ずつ（30秒、Ogg Vorbis）です。
+聴く：[nukumori](songs/15-nukumori.ogg)・[citypop](songs/02-citypop.ogg)・[cinematic](songs/10-cinematic.ogg)・[jazzhop](songs/06-jazzhop.ogg)・[waltz](songs/20-waltz.ogg)
 
 ## 8bit（チップチューン）
 
@@ -169,7 +184,7 @@ python tools/futurebass_hikari.py out.wav
 - **ギター**：GeneralUser GS の Distortion Guitar（左）と Overdriven Guitar（右）を2本録りして左右に振り、それぞれ歪みとキャビネットの段を通します。ブリッジミュートは短い音に低域フィルターをかけて作ります
 - **ベースとドラム**：歪ませたピック弾きのベース。ドラムは GM の Power Kit に、ツーバスが埋もれないよう短い合成キックを重ねます
 
-書き出した音は `songs/rally/`。
+書き出した音は `songs/rally/`。音量はほかの曲と同じ -16 LUFS です。
 
 ```sh
 python tools/metal_rally.py out.wav

@@ -667,7 +667,7 @@ def render(path, music, ambience):
     left = music[:, 0] + ambience
     right = music[:, 1] + np.roll(ambience, 220)
     fade = np.ones(n)
-    fi, fo = int(0.4 * SR), int(1.2 * SR)
+    fi, fo = min(n, int(0.4 * SR)), min(n, int(1.2 * SR))
     fade[:fi] = np.linspace(0, 1, fi) ** 2
     fade[-fo:] = np.linspace(1, 0, fo) ** 1.5
     st = np.stack([left, right], 1) * fade[:, None]
@@ -732,9 +732,7 @@ def alarm_tones(out, prefix="komorebi"):
     import soundfile
     from scipy.signal import resample_poly
     for sub in ("master", "android", "ios", "ios-swell", "preview"):
-        os.makedirs(os.path.join(out, sub), exist_ok=True)
-        for f in os.listdir(os.path.join(out, sub)):
-            os.remove(os.path.join(out, sub, f))
+        os.makedirs(os.path.join(out, sub), exist_ok=True)      # other files there are left alone
     rows = []
     for name, seed in ALARM_TONES:
         s = SONGS[name]
