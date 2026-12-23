@@ -19,16 +19,21 @@ SNSのリール動画、アプリのアラーム音、作業用BGMなどに使�
 ```sh
 git clone https://github.com/yotsuya1192-creator/komorebi.git
 cd komorebi
-python3 -m venv .venv && . .venv/bin/activate   # 任意（今の Python 環境に入れてもよい）
-scripts/setup.sh
 ```
 
-`setup.sh` が numpy・scipy・soundfile、tinysoundfont（C 拡張だけ使うので依存なしで入れます）、komorebi 本体を入れ、
-音源 GeneralUser GS（約32MB）を `~/.komorebi/soundfonts` に取得します。
+続きは OS ごとに分けてあります。
+
+| OS | 手順と注意点 | セットアップ |
+| --- | --- | --- |
+| Mac（Linux も同じ） | [scripts/mac](scripts/mac/README.md) | `scripts/mac/setup.sh` |
+| Windows | [scripts/windows](scripts/windows/README.md) | `scripts\windows\setup.ps1` |
+
+曲を作るコード（`komorebi/` と `tools/`）は共通です。OS による違いは `komorebi/formats.py` が自動で切り替えるので、
+OS ごとにコードやブランチを分ける必要はありません。
+
 GeneralUser GS の紹介・最新版・ライセンスは、作者 S. Christian Collins さんのサイト
 [GeneralUser GS](https://www.schristiancollins.com/generaluser.php) を見てください。
-音源がない状態で作曲すると、初回に自動で取得します。別の SoundFont を使うときは `KOMOREBI_SOUNDFONT=/path/to/font.sf2`。
-Python 3.9 以上で動きます。
+音源がない状態で作曲すると、初回に自動で取得します。別の SoundFont を使うときは、環境変数 `KOMOREBI_SOUNDFONT` に .sf2 のパスを入れます。
 
 ## 使い方
 
@@ -151,8 +156,8 @@ mix, stems = s.finish(target=-18)
 オーケストラの VSCO 2 Community Edition（Versilian Studios / Sam Gossner）は CC0 で、表記は義務ではありません（作者は希望しています）。
 
 GeneralUser GS（S. Christian Collins）のライセンスでは、個人・商用を問わず自分の音楽制作に制限なく使え、収録サンプルも
-収益を得る作品に使えます（クレジット表記は不要）。SoundFont 本体はこのリポジトリに含めず、`scripts/fetch_soundfont.sh`
-で取得します。GeneralUser GS について、また最新版の入手先とライセンスの全文は、作者のサイトの
+収益を得る作品に使えます（クレジット表記は不要）。SoundFont 本体はこのリポジトリに含めず、セットアップのときに
+取得します。GeneralUser GS について、また最新版の入手先とライセンスの全文は、作者のサイトの
 [GeneralUser GS のページ](https://www.schristiancollins.com/generaluser.php) を見てください。
 取得したライセンスは `~/.komorebi/soundfonts/GeneralUser-GS-LICENSE.txt` にも保存されます。
 

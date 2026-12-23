@@ -494,8 +494,7 @@ def export(out, songs, effects, prefix="adv", rate=32000, sfx_rate=22050, ogg_co
     rate and stronger compression so two dozen loops stay a few megabytes.
 
     Returns rows (name, kind, seconds, android bytes, ios bytes)."""
-    import subprocess
-    import soundfile
+    from .formats import to_caf, to_m4a, write_ogg
     for sub in ("android", "ios", "master"):
         os.makedirs(os.path.join(out, sub), exist_ok=True)
     rows = []
@@ -508,11 +507,11 @@ def export(out, songs, effects, prefix="adv", rate=32000, sfx_rate=22050, ogg_co
             write_wav(os.path.join(out, "master", f"{name}-preview.wav"), np.tile(y, 2), SR)
         z = _resample(y, rate)
         ogg = os.path.join(out, "android", f"{prefix}_{kind}_{name}.ogg")
-        soundfile.write(ogg, z, rate, format="OGG", subtype="VORBIS", compression_level=ogg_compression)
+        write_ogg(ogg, z, rate, ogg_compression)
         tmp = os.path.join(out, "ios", f"{name}.wav")
         write_wav(tmp, z, rate)
         m4a = os.path.join(out, "ios", f"{prefix}_{kind}_{name}.m4a")
-        subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", str(aac_bitrate), tmp, m4a], check=True)
+        to_m4a(tmp, m4a, aac_bitrate)
         os.remove(tmp)
         rows.append((name, kind, len(y) / SR, os.path.getsize(ogg), os.path.getsize(m4a)))
     for name, spec in effects.items():
@@ -522,11 +521,11 @@ def export(out, songs, effects, prefix="adv", rate=32000, sfx_rate=22050, ogg_co
         write_wav(os.path.join(out, "master", f"sfx_{name}.wav"), y, SR)
         z = _resample(y, sfx_rate)
         ogg = os.path.join(out, "android", f"{prefix}_sfx_{name}.ogg")
-        soundfile.write(ogg, z, sfx_rate, format="OGG", subtype="VORBIS", compression_level=0.5)
+        write_ogg(ogg, z, sfx_rate, 0.5)
         tmp = os.path.join(out, "ios", f"sfx_{name}.wav")
         write_wav(tmp, z, sfx_rate)
         caf = os.path.join(out, "ios", f"{prefix}_sfx_{name}.caf")
-        subprocess.run(["afconvert", "-f", "caff", "-d", "LEI16", tmp, caf], check=True)
+        to_caf(tmp, caf)
         os.remove(tmp)
         rows.append((name, "sfx", len(y) / SR, os.path.getsize(ogg), os.path.getsize(caf)))
     return rows
