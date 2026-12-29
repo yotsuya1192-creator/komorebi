@@ -17,7 +17,7 @@ SNSのリール動画、アプリのアラーム音、作業用BGMなどに使�
 ## 準備
 
 ```sh
-git clone https://github.com/yotsuya1192-creator/komorebi.git
+git clone --depth 1 https://github.com/yotsuya1192-creator/komorebi.git   # --depth 1: 古い履歴を省いて軽く取り込む
 cd komorebi
 ```
 
@@ -73,6 +73,18 @@ arrange.render("out.wav", arrange.song(30, "nukumori", np.random.default_rng(115
 
 `python -m komorebi songs -s 30` で書き出した各スタイル1曲ずつ（30秒、Ogg Vorbis）です。
 聴く：[nukumori](songs/15-nukumori.ogg)・[citypop](songs/02-citypop.ogg)・[cinematic](songs/10-cinematic.ogg)・[jazzhop](songs/06-jazzhop.ogg)・[waltz](songs/20-waltz.ogg)
+
+## 曲のダウンロード（Releases）
+
+新しく作った曲は、リポジトリを重くしないように [Releases](https://github.com/yotsuya1192-creator/komorebi/releases) に置いています。聴きたい曲だけをダウンロードできます。
+
+| 曲 | 内容 |
+| --- | --- |
+| [光の方へ v5](https://github.com/yotsuya1192-creator/komorebi/releases/download/songs-2026-12/hikari-no-hou-e-v5.m4a) | 128 BPM、3分11秒。低音とメリハリを強めた EDM 版。ほかの曲より平均音量が約 6 dB 大きい（-10 LUFS） |
+| [迅雷](https://github.com/yotsuya1192-creator/komorebi/releases/download/songs-2026-12/jinrai.m4a) | 174 BPM、2分50秒。重低音のドラムンベース |
+| [雨上がりのスウィング](https://github.com/yotsuya1192-creator/komorebi/releases/download/songs-2026-12/ameagari-no-swing.m4a) | 138 BPM、3分10秒。5人編成のジャズ |
+
+「光の方へ v5」と「雨上がりのスウィング」はピアノの音源にクレジットが必要です（[音源のライセンス](#音源のライセンス)）。
 
 ## 8bit（チップチューン）
 
@@ -151,7 +163,7 @@ mix, stems = s.finish(target=-18)
 ## 音源のライセンス
 
 **クレジットが必要な音源**：ピアノの Salamander Grand Piano v3（Alexander Holm）は CC BY 3.0 です。ピアノを使った曲
-（`until-we-meet` `room-with-a-light` `empty-corridor` `game-over` `safe-room`）を公開するときは、ゲームのクレジットなどに
+（`until-we-meet` `room-with-a-light` `empty-corridor` `game-over` `safe-room`、「光の方へ v5」「雨上がりのスウィング」）を公開するときは、ゲームのクレジットなどに
 「Piano: Salamander Grand Piano by Alexander Holm (CC BY 3.0)」と書いてください。
 オーケストラの VSCO 2 Community Edition（Versilian Studios / Sam Gossner）は CC0 で、表記は義務ではありません（作者は希望しています）。
 
