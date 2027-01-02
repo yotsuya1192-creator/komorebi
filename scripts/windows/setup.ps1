@@ -37,6 +37,7 @@ Invoke-Checked $venvPython @("-m", "pip", "install", "--quiet", "--upgrade", "pi
 Invoke-Checked $venvPython @("-m", "pip", "install", "numpy", "scipy", "soundfile", "pedalboard", "mido")
 Invoke-Checked $venvPython @("-m", "pip", "install", "--no-deps", "--only-binary", ":all:", "tinysoundfont")
 Invoke-Checked $venvPython @("-m", "pip", "install", "-e", ".")
+if (Test-Path .git) { Invoke-Checked "git" @("config", "core.hooksPath", ".githooks") }  # stops songs from being committed
 Invoke-Checked $venvPython @("-c", "import komorebi.engine as e; print('soundfont:', e.fetch_soundfont())")
 
 if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {

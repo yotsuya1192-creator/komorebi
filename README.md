@@ -86,6 +86,17 @@ arrange.render("out.wav", arrange.song(30, "nukumori", np.random.default_rng(115
 
 「光の方へ v5」と「雨上がりのスウィング」はピアノの音源にクレジットが必要です（[音源のライセンス](#音源のライセンス)）。
 
+### 曲はリポジトリに入れない
+
+書き出した曲や音源は Releases に置き、リポジトリには曲を作るプログラム（楽譜）だけを入れます。一度入れた曲は、あとで消しても
+履歴に残って、取り込む人全員の容量になるためです。`scripts/check_no_song_data.py` が、次のものを自動で止めます。
+
+- 音・音源・動画・圧縮ファイル（`.ogg` `.m4a` `.wav` `.sf2` `.zip` など。名前を変えても中身で分かります）
+- 200 KB を超えるファイル
+
+コミットするとき（`git config core.hooksPath .githooks`。セットアップで自動的に入ります）と、GitHub の PR で調べます。
+前から `songs/` にある曲は、そのまま残しています。
+
 ## 8bit（チップチューン）
 
 `komorebi/chiptune.py` はファミコンの音源を手本にした小さな音源チップと、MML（Music Macro Language）の
