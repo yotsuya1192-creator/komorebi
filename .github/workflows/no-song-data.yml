@@ -1,0 +1,23 @@
+# Songs go to GitHub Releases. This stops them (and other heavy files) from entering the repository.
+name: no-song-data
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  no-song-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # GitHub's trial merge, so a branch older than the check still finds the script.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check every new commit
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          # The branch's own commits, so a song that was added and deleted again is not missed.
+          TIP: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 scripts/check_no_song_data.py --range "$BASE" "$TIP"

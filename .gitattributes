@@ -1,3 +1,4 @@
 # Shell scripts must keep LF even when checked out on Windows, or they fail on a Mac.
 *.sh text eol=lf
 *.ps1 text eol=crlf
+.githooks/* text eol=lf

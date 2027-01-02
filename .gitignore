@@ -7,3 +7,5 @@ alarm-tones/
 .DS_Store
 .venv/
 chiptune/
+# new songs go to GitHub Releases, not into the repository (the ones already tracked stay)
+songs/

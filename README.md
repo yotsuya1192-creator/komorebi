@@ -17,7 +17,7 @@ SNSのリール動画、アプリのアラーム音、作業用BGMなどに使�
 ## 準備
 
 ```sh
-git clone https://github.com/yotsuya1192-creator/komorebi.git
+git clone --depth 1 https://github.com/yotsuya1192-creator/komorebi.git   # --depth 1: 古い履歴を省いて軽く取り込む
 cd komorebi
 ```
 
@@ -73,6 +73,29 @@ arrange.render("out.wav", arrange.song(30, "nukumori", np.random.default_rng(115
 
 `python -m komorebi songs -s 30` で書き出した各スタイル1曲ずつ（30秒、Ogg Vorbis）です。
 聴く：[nukumori](songs/15-nukumori.ogg)・[citypop](songs/02-citypop.ogg)・[cinematic](songs/10-cinematic.ogg)・[jazzhop](songs/06-jazzhop.ogg)・[waltz](songs/20-waltz.ogg)
+
+## 曲のダウンロード（Releases）
+
+新しく作った曲は、リポジトリを重くしないように [Releases](https://github.com/yotsuya1192-creator/komorebi/releases) に置いています。聴きたい曲だけをダウンロードできます。
+
+| 曲 | 内容 |
+| --- | --- |
+| [光の方へ v5](https://github.com/yotsuya1192-creator/komorebi/releases/download/songs-2026-12/hikari-no-hou-e-v5.m4a) | 128 BPM、3分11秒。低音とメリハリを強めた EDM 版。ほかの曲より平均音量が約 6 dB 大きい（-10 LUFS） |
+| [迅雷](https://github.com/yotsuya1192-creator/komorebi/releases/download/songs-2026-12/jinrai.m4a) | 174 BPM、2分50秒。重低音のドラムンベース |
+| [雨上がりのスウィング](https://github.com/yotsuya1192-creator/komorebi/releases/download/songs-2026-12/ameagari-no-swing.m4a) | 138 BPM、3分10秒。5人編成のジャズ |
+
+「光の方へ v5」と「雨上がりのスウィング」はピアノの音源にクレジットが必要です（[音源のライセンス](#音源のライセンス)）。
+
+### 曲はリポジトリに入れない
+
+書き出した曲や音源は Releases に置き、リポジトリには曲を作るプログラム（楽譜）だけを入れます。一度入れた曲は、あとで消しても
+履歴に残って、取り込む人全員の容量になるためです。`scripts/check_no_song_data.py` が、次のものを自動で止めます。
+
+- 音・音源・動画・圧縮ファイル（`.ogg` `.m4a` `.wav` `.sf2` `.zip` など。名前を変えても中身で分かります）
+- 200 KB を超えるファイル
+
+コミットするとき（`git config core.hooksPath .githooks`。セットアップで自動的に入ります）と、GitHub の PR で調べます。
+前から `songs/` にある曲は、そのまま残しています。
 
 ## 8bit（チップチューン）
 
@@ -151,7 +174,7 @@ mix, stems = s.finish(target=-18)
 ## 音源のライセンス
 
 **クレジットが必要な音源**：ピアノの Salamander Grand Piano v3（Alexander Holm）は CC BY 3.0 です。ピアノを使った曲
-（`until-we-meet` `room-with-a-light` `empty-corridor` `game-over` `safe-room`）を公開するときは、ゲームのクレジットなどに
+（`until-we-meet` `room-with-a-light` `empty-corridor` `game-over` `safe-room`、「光の方へ v5」「雨上がりのスウィング」）を公開するときは、ゲームのクレジットなどに
 「Piano: Salamander Grand Piano by Alexander Holm (CC BY 3.0)」と書いてください。
 オーケストラの VSCO 2 Community Edition（Versilian Studios / Sam Gossner）は CC0 で、表記は義務ではありません（作者は希望しています）。
 
@@ -175,9 +198,29 @@ All rights reserved. コードと書き出した曲の権利は作者にあり�
   `pip install pedalboard mido` が必要です。
 - `tools/futurebass_hikari.py`：「光の方へ」フューチャーベース版（150 BPM）。`tools/anthem_hikari.py` は 128 BPM のダンスポップ版。
   書き出した音は `songs/anthem/`。音量はほかの曲と同じ -16 LUFS です。
+- `tools/anthem_hikari_v5.py`：「光の方へ」v5（128 BPM、約3分11秒）。v3 の旋律のまま、録音されたピアノと弦、変化をつけた2番、
+  ピアノとバイオリンのブリッジ、下のハモリを加えた EDM 版です。サビの直前は無音にし、サブ・キック・歪んだベースで低音を
+  大きくしています。Surge XT は不要で、`python -m komorebi fetch` の音源を使います（**ピアノはクレジットが必要**）。
+  [Releases](#曲のダウンロードreleases) の曲は、このあと `tools/louder.py` で -10 LUFS まで上げたものです。
 
 ```sh
 python tools/futurebass_hikari.py out.wav
+```
+
+## ドラムンベース
+
+`tools/dnb_jinrai.py`：「迅雷」（F マイナー、174 BPM、約2分50秒）。重低音を主役にした、速くて重いドラムンベースです。
+
+- **構成**：弦の刻みと雷のような太鼓のイントロ → ビルド → ドロップ1 → 弦が歌う静かなブリッジ → ビルド → 半分の速さのドロップ → 全速のドロップ2 → アウトロ
+- **ベース**：きれいなサイン波のサブと、歪ませたノコギリ波を動くフィルターに通した「うなり」の2段重ね。1音ごとにフィルターの動き（閉じる・開く・揺れる）を書きます
+- **メリハリ**：ドロップの直前は残響ごと無音にし、静かな場面とは約8 LU の差を付けます
+- **ドンシャリ**：低音と高音を上げ、中域をへこませた音作りです
+- **音源**：弦・ホルン・太鼓は CC0 の VSCO 2、ドラムの一部は GeneralUser GS。クレジットは不要です
+
+書き出した曲は [Releases](#曲のダウンロードreleases) にあります。先に `python -m komorebi fetch` で音源を取得しておきます。平均の音量はほかの曲と同じ -16 LUFS です。
+
+```sh
+python tools/dnb_jinrai.py out.wav
 ```
 
 ## ヘビメタ（モトクロス／ラリー）
@@ -193,4 +236,28 @@ python tools/futurebass_hikari.py out.wav
 
 ```sh
 python tools/metal_rally.py out.wav
+```
+
+## ジャズ
+
+`tools/jazz_ameagari.py`：「雨上がりのスウィング」（F メジャー、138 BPM、約3分10秒）。小さなクラブで演奏する5人編成のミディアムスウィングです。
+
+- **構成**：イントロ → テーマ（AABA 32小節） → ピアノソロ（AA） → ビブラフォンソロ（BA） → ギターソロ → 合奏4小節とドラムソロ4小節 → 後テーマ（BA） → ゆっくり終わるエンディング
+- **テーマの響き**：ピアノは旋律の下に4声の和音を付けて弾く「ロックハンド」、ビブラフォンが上の旋律、ギターが1オクターブ下を重ねます
+- **手書きと自動**：メロディとソロは手書き。ウォーキングベースはコード譜の上で一番なめらかな道筋を探し、ピアノの伴奏は動きの少ない和音を選んで、旋律と半音でぶつかる音を抜きます
+- **音源**：ピアノは録音されたグランドピアノ（Salamander、**公開するときはクレジットが必要**）、ほかは GeneralUser GS と、ベースの指弾きのアタックに VSCO 2。ブラシで円を描く音は合成です
+
+書き出した曲は [Releases](#曲のダウンロードreleases) にあります。音量はほかの曲と同じ -16 LUFS です。先に `python -m komorebi fetch` で音源を取得しておきます。
+
+```sh
+python tools/jazz_ameagari.py out.wav
+```
+
+## 音量を上げる
+
+`tools/louder.py` は、できあがった曲（WAV）の平均音量を上げます。鋭いピークをなめらかに丸め、残りをリミッターで抑えながら、
+指定した音量（省略すると -10 LUFS）になるまで持ち上げます。上げるほど、静かな場面とサビの差は縮みます。
+
+```sh
+python tools/louder.py out.wav loud.wav -10
 ```

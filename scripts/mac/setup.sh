@@ -9,5 +9,6 @@ PY="${PYTHON:-python3}"
 "$PY" -m pip install numpy scipy soundfile
 "$PY" -m pip install --no-deps tinysoundfont
 "$PY" -m pip install -e .
+[ -d .git ] && git config core.hooksPath .githooks   # stops songs from being committed
 "$PY" -c "import komorebi.engine as e; print('soundfont:', e.fetch_soundfont())"
 echo "ready: $PY -m komorebi render nukumori -o morning.wav"

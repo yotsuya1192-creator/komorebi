@@ -446,9 +446,9 @@ HITS = {
 
 @lru_cache(maxsize=None)
 def _hit_files(name):
-    folder = os.path.dirname(HITS[name])
+    folder, pattern = HITS[name].rsplit("/", 1)       # not os.path: on Windows it would split at the pattern's backslashes
     full = os.path.join(ROOT, "vsco", *folder.split("/"))
-    rx = re.compile(os.path.basename(HITS[name]))
+    rx = re.compile(pattern)
     files = [os.path.join("vsco", folder, f) for f in sorted(os.listdir(full)) if rx.match(f) and f.endswith(".wav")]
     if not files:
         raise RuntimeError(f"komorebi: no samples for {name}; run python -m komorebi fetch")
