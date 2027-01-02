@@ -1,0 +1,7 @@
+#!/bin/sh
+# Songs go to GitHub Releases, not into the repository. Turned on by the setup scripts, or by hand:
+#   git config core.hooksPath .githooks
+for py in python3 python py; do
+  "$py" -c "" >/dev/null 2>&1 && exec "$py" scripts/check_no_song_data.py --staged
+done
+echo "note: Python was not found, so the song check was skipped (GitHub still runs it)"
