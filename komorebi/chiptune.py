@@ -58,6 +58,8 @@ ENVELOPES = {
     "swell": [3, 5, 7, 9, 10, 11, 12, 13, 13, 14],
     "bell": [15, 14, 12, 11, 10, 9, 8, 8, 7, 7, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 2],
     "pad": [6, 9, 11, 12, 12, 12, 11],
+    # A last chord that rings out for about two seconds.
+    "ring": [15, 14, 13, 13] + [v for v in range(12, 0, -1) for _ in range(10)] + [0],
 }
 
 

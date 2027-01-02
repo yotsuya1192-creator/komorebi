@@ -7,7 +7,9 @@ song's chord chart by the small helpers below, so harmony and melody can never d
   battle_01_meadow  area 1 battle theme    E minor, 168 bpm, 24 bars, loops
   boss_01_meadow    area 1 boss theme      C minor, 150 bpm, 16 bars, loops (adds VRC6 voices)
   victory         boss defeated fanfare    D major, 3 bars
-  treasure        item / chest jingle      G major, 1 bar
+  treasure        crafted item jingle      G major, 1 bar
+  chest_*         what a chest held, one fanfare per rarity: each is longer, fuller and higher than
+                  the one before, and all grow from the same four rising notes (G B D G)
 """
 
 NAMES = ["c", "c+", "d", "e-", "e", "f", "f+", "g", "a-", "a", "b-", "b"]
@@ -184,7 +186,92 @@ TREASURE = {
     "tri": "q8 o3 g4 > d4 g4 < r4",
 }
 
-SONGS = {s["name"]: s for s in (MORNING_QUEST, RISE_AND_FIGHT, DREAD_OF_DAWN, VICTORY, TREASURE)}
+# ---- what a chest held: five rarities, one motif ---------------------------------------------------
+# All start on G B D G. Common is two voices for under a second; each step up adds a channel, a chord
+# or a drum, until Mythic runs up two octaves, lifts a whole step to A major and rings out on a full
+# nine-voice chord. The chest's own opening sound (EFFECTS "chest") is the same for all of them, so
+# nothing gives the rarity away before the item is on screen.
+
+CHEST_COMMON = {
+    "name": "chest_common", "bpm": 150, "bars": 1, "beats": 2, "loop": False, "tail": 0.25, "rms": -20.0,
+    "p1": "@2 v11 @e bell; q8 o5 g16 b16 > d4.",
+    "p2": "@2 v5 @e bell; q8 o4 b16 > d16 g4.",
+    "tri": "q5 o3 g8 g4.",
+}
+
+CHEST_RARE = {
+    "name": "chest_rare", "bpm": 150, "bars": 1, "beats": 3, "loop": False, "tail": 0.5, "rms": -19.0,
+    "p1": "@1 v12 @e bell; q8 o5 g16 b16 > d16 g16 < b16 > d16 g4.",
+    "p2": "@2 v7 @e bell; q8 o4 d16 g16 b16 > d16 < g16 b16 > d4.",
+    "tri": "q6 o3 g8 > d8 < g8 q5 g4.",
+    "drums": "v8 H16 H16 H16 H16 H16 H16 O4.",
+    "echo": ("p1", 3, 0.4),
+}
+
+# G | C | D | G, one chord a beat, then a held chord.
+CHEST_EPIC = {
+    "name": "chest_epic", "bpm": 150, "bars": 1, "beats": 6, "loop": False, "tail": 0.9, "rms": -18.0,
+    "p1": "@1 v13 @e bell; q8 o4 g16 b16 > d16 g16 | c16 e16 g16 > c16 | < d16 f+16 a16 > d16 |"
+          "@e lead; < b8. > d16 @e ring; @v14,14; g2",
+    "p2": "@2 v8 @e pluck; q8 o4 d8 g8 | e8 g8 | f+8 a8 | @0 v8 @e ring; @a0,4,7; o5 g8. g16 g2",
+    "p3": "@3 v6 @e pluck; q8 o3 b8 > d8 | c8 e8 | d8 f+8 | @e ring; d8. g16 b2",
+    "tri": "q7 o3 g8 g8 | c8 > c8 | < d8 > d8 | < g8. g16 q6 g2",
+    "drums": "v13 X8 v11 H16 H16 | K8 H16 H16 | S16 S16 S16 S16 | X8. S16 X2",
+    "echo": ("p1", 3, 0.4),
+}
+
+
+def _run(chords, low, length=16):
+    """Broken chords for a list of (symbol, beats), straight up two octaves and around again."""
+    out = []
+    for symbol, beats in chords:
+        pc, ivs, _ = chord(symbol)
+        tones = sorted({low + (pc + iv - low) % 12 for iv in ivs})
+        tones += [t + 12 for t in tones]
+        out += [tok(tones[i % len(tones)], length) for i in range(beats * length // 4)]
+    return "".join(out)
+
+
+# A scale run and a drum roll, then the heroic E flat - F - G.
+CHEST_LEGENDARY = {
+    "name": "chest_legendary", "bpm": 150, "bars": 1, "beats": 10, "loop": False, "tail": 1.2, "rms": -17.0,
+    "p1": "@1 v14 @e lead; q8 o4 g32 a32 b32 > c32 d32 e32 f+32 g32 q5 g12 g12 g12 |"
+          "q7 @v14,10; b-4 g8 b-8 | a8 > c4 < a8 | b8 b16 b16 @e ring; q8 > d2.",
+    "p2": "@2 v10 @e lead; q8 o4 r8 d32 e32 f+32 g32 q5 b12 b12 b12 |"
+          "q7 > e-4 < b-8 > e-8 | f8 a4 f8 | g8 g16 g16 @e ring; q8 b2.",
+    "p3": "@3 v8 @e pluck; q8 r2 " + _run([("Eb", 2), ("F", 2), ("G", 2)], 67) + "v5 " + _run([("G", 2)], 67),
+    "saw": "v9 @e lead; q7 r4 o2 q5 g12 g12 g12 q7 | e-4 e-4 | f4 f4 | g8 g16 g16 @e ring; q8 g2.",
+    "tri": "q7 o3 g4 q5 g12 g12 g12 q7 | e-8 e-8 > e-8 < e-8 | f8 f8 > f8 < f8 | g8 g16 g16 q6 g2.",
+    "drums": "v14 X16 v9 [S32]6 v12 S12 S12 S12 | X8 H8 S8 H8 | K8 H8 S8 S16 S16 |"
+             "X8 K16 K16 X4 v11 S16 S16 S16 S16 v13 X4",
+    "echo": ("p1", 3, 0.4),
+}
+
+# E flat - F - G, then F - G - A: the whole fanfare climbs one step higher than anyone expects.
+CHEST_MYTHIC = {
+    "name": "chest_mythic", "bpm": 150, "bars": 1, "beats": 16, "loop": False, "tail": 1.6, "rms": -16.0,
+    "p1": "@1 v15 @e lead; q8 o4 g32 a32 b32 > c32 d32 e32 f+32 g32 a32 b32 > c32 d32 e32 f+32 g32 a32 |"
+          "q7 @v14,10; o5 b-4 g8 b-8 | a8 > c4 < a8 | b8 > d4 < b8 | > c8 c8 | d8 d8 |"
+          "e8 e16 e16 c+8 e8 @e ring; q8 a1",
+    "p2": "@2 v11 @e lead; q8 r4 o4 g32 a32 b32 > c32 d32 e32 f+32 g32 |"
+          "q7 e-4 < b-8 > e-8 | f8 a4 f8 | g8 b4 g8 | a8 a8 | b8 b8 |"
+          "> c+8 c+16 c+16 < a8 > c+8 @e ring; q8 e1",
+    "p3": "@3 v8 @e pluck; q8 r2 " + _run([("Eb", 2), ("F", 2), ("G", 2), ("F", 1), ("G", 1), ("A", 2)], 67) +
+          "v7 " + _run([("A", 2)], 69) + "v4 " + _run([("A", 2)], 69),
+    # Sparkles over the last chord.
+    "p4": "@1 v6 @e short; q8 r2 r1 r1 r2 o6 " + "a32 > c+32 e32 < a32 " * 4 + "v4 " +
+          "a32 > c+32 e32 < a32 " * 2 + "v2 " + "a32 > c+32 e32 < a32 " * 2,
+    "saw": "v10 @e lead; q7 r2 o2 | e-4 e-4 | f4 f4 | g4 g4 | f4 | g4 | a8 a16 a16 a4 @e ring; q8 a1",
+    "tri": "q7 o3 g4 g4 | e-8 e-8 > e-8 < e-8 | f8 f8 > f8 < f8 | g8 g8 > g8 < g8 | f8 > f8 | < g8 > g8 |"
+           "< a8 a16 a16 a8 a8 q7 < a1",
+    "drums": "v15 X8 v8 [S32]4 v11 [S32]8 | v14 X8 H8 S8 H8 | K8 H8 S8 H8 | K8 H8 S8 S16 S16 | X8 S8 | X8 S8 |"
+             "X8 K16 K16 v13 S16 S16 S16 S16 v15 X4 v12 K8 S16 S16 v14 X2",
+    "echo": ("p1", 3, 0.45),
+}
+
+CHEST_FANFARES = (CHEST_COMMON, CHEST_RARE, CHEST_EPIC, CHEST_LEGENDARY, CHEST_MYTHIC)
+
+SONGS = {s["name"]: s for s in (MORNING_QUEST, RISE_AND_FIGHT, DREAD_OF_DAWN, VICTORY, TREASURE, *CHEST_FANFARES)}
 
 # ---- sound effects ---------------------------------------------------------------------------------
 # Each is a tiny score. bpm 150: l32 = 50 ms, l16 = 100 ms, l8 = 200 ms.
@@ -201,7 +288,15 @@ EFFECTS = {
     "shield_break": {"seconds": 0.6, "p1": "@1 v13 @e stab; @a12,7,0; o5 g8 e8 c8", "drums": "v15 X4 S8"},
     "focus": {"seconds": 0.6, "p1": "@2 v10 @e swell; @s24,30; @v30,0; o4 g2", "p2": "@0 v6 @e swell; @a0,7,12; o5 c2"},
     "potion": {"seconds": 0.45, "p1": "@1 v11 @e pluck; o5 c16 e16 g16 > c16 e8"},
-    "chest": {"seconds": 0.6, "p1": "@2 v12 @e pluck; o4 g32 > c32 e32 g32 > c8 < g8", "drums": "v9 O8"},
+    # The pull of the handle: the lock clacks twice, then a dominant chord climbs faster and louder and
+    # stops on the brink. It never resolves; the fanfare of whatever comes out does that. Deliberately
+    # the same for every chest, so it cannot hint at what is inside.
+    "chest": {"seconds": 1.1,
+              "p1": "@3 v10 @e short; q8 o3 g16 c16 @1 @e lead; v6 o4 d32 f+32 a32 > c32 v8 < a32 > c32 d32 f+32 "
+                    "v11 d32 f+32 a32 > c32 v14 < a32 > c32 d32 f+32 r16",
+              "p2": "r8 @0 v5 @e swell; q8 @s24,46; o4 d2 @s0; r16",
+              "tri": "q8 o2 g16 r16 @s24,46; o3 d2 @s0; r16",
+              "drums": "v13 T16 T16 v4 [H32]4 v7 [H32]4 v7 [S32]4 v11 [S32]4 R16"},
     "coin": {"seconds": 0.3, "p1": "@1 v11 @e bell; o6 e32 a32 > e8"},
     "equip": {"seconds": 0.2, "p1": "@1 v11 @e short; o5 c32 g32 > c16"},
     "error": {"seconds": 0.32, "p1": "@2 v11 q6 o3 a-16 r32 a-16"},
