@@ -12,11 +12,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # GitHub's trial merge, so a branch older than the check still finds the script.
           fetch-depth: 0
           persist-credentials: false
-          # The commits themselves, not GitHub's trial merge, so nothing in between is missed.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Check every new commit
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: python3 scripts/check_no_song_data.py --range "$BASE" HEAD
+          # The branch's own commits, so a song that was added and deleted again is not missed.
+          TIP: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 scripts/check_no_song_data.py --range "$BASE" "$TIP"
